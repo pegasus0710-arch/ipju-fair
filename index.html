@@ -433,6 +433,22 @@ body.locked #inst,body.pc #inst{bottom:24px}
 .upw .row.soonr{box-shadow:inset 3px 0 0 var(--amber)}
 .upw .row .d{flex:0 0 auto}
 @media (prefers-reduced-motion:reduce){.dday .pulse:after,.dday.soon svg{animation:none}}
+/* 매장별 실적 (요약) */
+.shopsum th.sortable{cursor:pointer;user-select:none}
+@media (max-width:699px){.shopsum th:first-child,.shopsum td:first-child{position:sticky;left:0;z-index:2;box-shadow:2px 0 0 var(--line2)}.shopsum th:first-child{z-index:3}.shopsum td:first-child .tag{display:none}}
+.shopsum th.sortable:hover{background:#ded6c6}
+.shopsum th.on{background:#ddd3c0;color:var(--ink)}
+.shopsum th .arr{color:var(--amber);font-size:10px}
+.shopsum th.wide{min-width:150px}
+.shopsum .rk{display:inline-block;min-width:22px;color:var(--mute);font:400 12px var(--mono)}
+.shopsum td.barc{position:relative;min-width:150px}
+.shopsum .ib{position:absolute;left:8px;right:56px;top:50%;height:8px;margin-top:-4px;border-radius:99px;background:var(--sink);overflow:hidden}
+.shopsum .ib i{display:block;height:100%;background:var(--navy);border-radius:99px}
+.shopsum .ib i.d{background:var(--brown)}
+.shopsum .ib.u i{background:#7c7a8a}
+.shopsum td.barc b,.shopsum td.barc{z-index:1}
+@media (max-width:699px){.shopsum td.barc,.shopsum th.wide{min-width:120px}.shopsum .ib{right:44px}}
+.chips.ywrap{flex-wrap:wrap;overflow:visible}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--raise);color:var(--ink);font-weight:700;padding:12px 18px;border-radius:12px;font-size:14px;z-index:70;opacity:0;pointer-events:none;transition:.2s;box-shadow:var(--sh-pop);border:2px solid var(--navy)}
 #toast.on{opacity:1}
 @media (min-width:1024px){body.pc #toast{bottom:28px}}
@@ -494,7 +510,7 @@ const KEY = 'ipju_fair_pw', TKEY = 'ipju_fair_gh';
 const TODAY = new Date();
 const isPC = () => window.matchMedia('(min-width:1024px)').matches && window.matchMedia('(pointer:fine)').matches;
 let DB = null, PW = null, SHA = null;
-const S = { tab: 'home', year: 2026, q: '', aptYear: null, aptMonth: 0, aptBasis: 'move', aptSido: '전체', aptQ: '', aptSt: '전체', edit: false, dirty: new Set() };
+const S = { tab: 'home', year: 2026, q: '', aptYear: null, aptMonth: 0, aptBasis: 'move', shopSort: 'a', aptSido: '전체', aptQ: '', aptSt: '전체', edit: false, dirty: new Set() };
 const APT_ST = ['미착수', '협의중', '박람회확정', '진행완료', '보류'];
 const ST_CLS = {'미착수': 't-gray', '협의중': 't-warn', '박람회확정': 't-blue', '진행완료': 't-green', '보류': 't-red'};
 const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } };
@@ -702,6 +718,7 @@ function bind(v) {
   $$('[data-goto]', v).forEach(b => b.onclick = (e) => { e.preventDefault(); S.tab = b.dataset.goto; render(); scrollTo(0, 0); });
   $$('[data-ghset]', v).forEach(b => b.onclick = ghSettings);
   const yb = $('#yrBtn', v); if (yb) yb.onclick = openYearPopup;
+  $$('[data-ss]', v).forEach(h => h.onclick = () => { const wrap = h.closest('.shopsum'), y0 = scrollY, st = wrap.scrollTop; $('#view').style.minHeight = $('#view').offsetHeight + 'px'; S.shopSort = h.dataset.ss; render(); scrollTo({ top: y0, behavior: 'instant' }); const nw = $('.shopsum'); if (nw) nw.scrollTop = 0; });
   bindTrend($('#mchart', v), $('#ctip', v));
   const mc = null, tip = null;
   if (mc && tip) {
@@ -833,9 +850,17 @@ function vHome() {
     ? `<div class="tblwrap upw" style="max-height:none"><table class="tbl num"><thead><tr><th class="l">남은 날</th><th class="l">일정</th><th class="l">단지</th><th class="l">주관사</th><th class="l">장소</th><th>세대</th></tr></thead><tbody>${upcoming.map(e => `<tr class="click up${dd(e) <= 7 ? ' soonr' : ''}" data-ev="${e.id}"><td class="l">${dBadge(e)}</td><td class="l">${String(e.y).slice(2)}.${esc(e.date)}${e.days ? ` <span style="color:var(--mute)">(${e.days}일)</span>` : ''}</td><td class="l"><b>${esc(e.name)}</b>${e.tag === '미확정' ? ' <span class="tag t-warn">미확정</span>' : ''}</td><td class="l">${esc(e.host || '')}</td><td class="l">${esc(e.venue || '')}</td><td>${fmt(e.hh)}</td></tr>`).join('')}</tbody></table></div>`
     : `<div class="rows upw">${upcoming.map(e => `<div class="row up${dd(e) <= 7 ? ' soonr' : ''}" data-ev="${e.id}"><div class="d">${dBadge(e)}</div><div class="b"><div class="n">${esc(e.name)}</div><div class="s">${String(e.y).slice(2)}.${esc(e.date)}${e.venue ? ' · ' + esc(e.venue) : ''}${e.tag === '미확정' ? ' · 미확정' : ''}</div></div><div class="h num">${fmt(e.hh)}</div></div>`).join('')}</div>`;
   const shopHtml = (() => { const agg2 = {}; let ta = 0; DB.events.filter(e => e.y === S.year && e.shops).forEach(e => shopGroup(e.shops).forEach(x => { const r = agg2[x.s] = agg2[x.s] || { s: x.s, n: 0, c: 0, a: 0, sc: 0, sa: 0 }; r.n++; r.c += x.c || 0; r.a += x.a || 0; r.sc += x.sc || 0; r.sa += x.sa || 0; ta += x.a || 0; }));
-    const list = Object.values(agg2).sort((a, b) => b.a - a.a); if (!list.length) return '';
+    const list = Object.values(agg2); if (!list.length) return '';
+    list.forEach(x => { x.u = x.c ? x.a / x.c : null; x.p = ta ? x.a / ta * 100 : null; });
+    const k = S.shopSort; list.sort((a, b) => k === 's' ? a.s.localeCompare(b.s, 'ko') : (b[k] ?? -1) - (a[k] ?? -1));
+    const mxA = Math.max(1, ...list.map(x => x.a)), mxU = Math.max(1, ...list.map(x => x.u || 0));
     const nEv = DB.events.filter(e => e.y === S.year && e.shops).length;
-    return `<h2 class="sec">매장별 실적 (${S.year}년) <small>박람회 ${nEv}건 기준</small></h2><div class="tblwrap" style="max-height:${pc ? '520px' : 'none'}"><table class="tbl num">${SHOP_HEAD('<th>박람회</th>')}<tbody>${shopRows(list, ta)}</tbody></table></div>`; })();
+    const th = (key, label, unit, cls = '') => `<th class="sortable ${cls} ${k === key ? 'on' : ''}" data-ss="${key}">${label}${k === key ? ' <span class="arr">▼</span>' : ''}${unit ? `<small class="u">${unit}</small>` : ''}</th>`;
+    const rows = list.map((x, i) => `<tr><td class="l"><span class="rk">${i + 1}</span><b>${esc(x.s)}</b>${DEPTS.test(x.s) ? ' <span class="tag t-warn">백화점</span>' : ''}</td><td>${fmt(x.n)}</td><td>${fmt(x.c)}</td>
+      <td class="barc"><span class="ib"><i class="${DEPTS.test(x.s) ? 'd' : ''}" style="width:${x.a / mxA * 100}%"></i></span><b>${fmt(x.a)}</b></td>
+      <td>${x.sc ? fmt(x.sc) : ''}</td><td>${x.sa ? fmt(x.sa) : ''}</td>
+      <td class="barc"><span class="ib u"><i style="width:${(x.u || 0) / mxU * 100}%"></i></span>${fmt(x.u, 1)}</td><td>${x.p != null ? fmt(x.p, 1) + '%' : ''}</td></tr>`).join('');
+    return `<h2 class="sec">매장별 실적 (${S.year}년) <small>박람회 ${nEv}건 기준 · 항목 제목을 누르면 큰 순서로 정렬</small></h2><div class="tblwrap shopsum" style="max-height:${pc ? '560px' : 'none'}"><table class="tbl num"><thead><tr>${th('s', '매장', '', 'l')}${th('n', '박람회', '회')}${th('c', '판매건수', '구독 포함')}${th('a', '판매금액', '백만 · 구독 포함', 'wide')}${th('sc', '구독건수', '')}${th('sa', '구독금액', '백만')}${th('u', '객단가', '백만', 'wide')}${th('p', '비중', '%')}</tr></thead><tbody>${rows}</tbody></table></div>`; })();
   const charts = [yBars('입주 세대수', '세대 · 입주년도', st3, 'ha', 0, col3), yBars('입주 단지 수', '개 · 입주년도', st3, 'na', 0, col3), yBars('박람회 횟수', '회', st3, 'n', 0, col3),
     yBars('판매금액', '백만원', st3, 'amt', 0, col3), yBars('객단가', '백만원', st3, 'unit', 1, col3), yBars('DVM', '백만원', st3, 'dvm', 0, col3)].join('');
   const yrBtn = `<button class="btn yrbtn" id="yrBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18" height="18"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>연도별 요약</button>`;
@@ -964,11 +989,11 @@ function aptBase() {
   const inYear = (a) => S.aptBasis === 'fair' ? a._ev.some(e => e.y === S.aptYear && e.tag !== '사전점검') : a.y === S.aptYear;
   return DB.apts.filter(a => inYear(a) && (S.aptSido === '전체' || a.sido === S.aptSido) && (S.aptSt === '전체' || a._st === S.aptSt) && (!q || a._n.includes(q) || norm(a.sigungu + a.dong).includes(q)));
 }
-const aptYears = () => S.aptBasis === 'fair' ? [...new Set(DB.events.filter(e => DB.apts.some(a => a._ev.includes(e))).map(e => e.y))].sort() : [...new Set(DB.apts.map(a => a.y))].sort();
+const aptYears = () => [...new Set([...DB.apts.map(a => a.y), ...DB.events.filter(e => DB.apts.some(a => a._ev.includes(e))).map(e => e.y)])].sort();
 function aptFilters() {
   const ys = aptYears();
   const sidos = ['전체', ...new Set(DB.apts.filter(a => S.aptBasis === 'fair' ? a._ev.some(e => e.y === S.aptYear) : a.y === S.aptYear).map(a => a.sido))];
-  return `${ys.length > 1 ? `<div class="chips">${ys.map(y => `<button class="chip ${S.aptYear === y ? 'on' : ''}" data-ay="${y}">${String(y).slice(2)}년 ${S.aptBasis === 'fair' ? '박람회' : '입주'}</button>`).join('')}</div>` : ''}
+  return `${ys.length > 1 ? `<div class="chips ywrap">${ys.map(y => `<button class="chip ${S.aptYear === y ? 'on' : ''}" data-ay="${y}">${String(y).slice(2)}년 ${S.aptBasis === 'fair' ? '박람회' : '입주'}</button>`).join('')}</div>` : ''}
     <div class="chips">${sidos.map(s => `<button class="chip ${S.aptSido === s ? 'on' : ''}" data-sido="${esc(s)}">${esc(sidoS(s)) || '지역 미상'}</button>`).join('')}</div>
     <div class="chips">${['전체', ...APT_ST].map(s => `<button class="chip ${S.aptSt === s ? 'on' : ''}" data-ast="${s}">${s}</button>`).join('')}</div>`;
 }
