@@ -347,6 +347,45 @@ body.locked #inst,body.pc #inst{bottom:24px}
 .tbl tr.srow td{background:#fbf8f2;font-size:13px;color:var(--sub)}
 .tbl tr.srow .who{padding-left:16px;position:relative}
 .tbl tr.srow .who:before{content:"";position:absolute;left:4px;top:50%;width:7px;border-top:1.5px solid var(--crop)}
+/* 최근 3개년 · 연도별 요약 */
+.yrbtn{height:44px;border-color:var(--navy)!important}
+.ygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:700px){.ygrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:1024px){body.pc .ygrid.g6{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.ych{background:var(--raise2);border-radius:14px;box-shadow:var(--sh-raise2);padding:12px 12px 10px;min-width:0}
+.ych .ct{display:flex;justify-content:space-between;align-items:baseline;gap:6px}.ych .ct b{font:700 14.5px var(--head);letter-spacing:-.02em}.ych .ct span{font-size:11.5px;color:var(--mute);text-align:right}
+.ybars{display:flex;gap:8px;align-items:stretch;height:150px;margin-top:8px;padding:8px 8px 0;background:var(--sink);box-shadow:var(--sh-sink);border-radius:10px}
+.yb{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center}
+.yb .v{font:800 12.5px var(--head);text-align:center;line-height:1.25;min-height:32px;white-space:nowrap;letter-spacing:-.03em}
+.yb .v i{display:block;font-style:normal;font-size:10.5px;font-weight:700}.yb .v i.up{color:var(--navy)}.yb .v i.dn{color:var(--red)}
+.yb .c{flex:1 1 0;min-height:0;width:66%;display:flex;align-items:flex-end;position:relative}
+.yb .f{width:100%;border-radius:5px 5px 0 0;min-height:2px}
+.yb .emp{position:absolute;left:0;right:0;bottom:0;height:70%;border:1.5px dashed #cbc2b0;border-bottom:0;border-radius:5px 5px 0 0;display:flex;align-items:center;justify-content:center;font-size:10.5px;color:var(--mute);text-align:center;line-height:1.2;padding:0 2px;word-break:keep-all}
+.yb .y{font:400 12px var(--mono);color:var(--mute);padding:5px 0}
+.yb.na .v{color:var(--mute)}
+@media (max-width:699px){.ybars{height:130px;gap:5px;padding:6px 4px 0}.yb .v{font-size:11.5px}.yb .v i{font-size:10px}}
+.tcard{padding:14px}
+.twrap{position:relative;height:250px;background:var(--sink);box-shadow:var(--sh-sink);border-radius:10px}
+.tsvg{position:absolute;inset:0;width:100%;height:calc(100% - 4px)}
+.tl{position:absolute;transform:translate(-50%,-150%);font:700 11.5px var(--mono);letter-spacing:-.04em;background:rgba(255,253,249,.85);padding:0 3px;border-radius:4px;pointer-events:none;white-space:nowrap}
+.tcols{position:absolute;left:2.4%;right:0.8%;top:0;bottom:0;display:grid;grid-template-columns:repeat(12,1fr)}
+.tcols .col{cursor:pointer;border-radius:6px}.tcols .col:hover,.tcols .col.on{background:rgba(32,38,58,.07)}
+.tmon{position:absolute;left:0;right:0;bottom:4px;height:16px}.tmon span{position:absolute;transform:translateX(-50%);font:400 11.5px var(--mono);color:var(--mute);white-space:nowrap}
+@media (max-width:699px){.twrap{height:220px}.tl{font-size:10px;letter-spacing:-.08em}.tmon span{font-size:10px;letter-spacing:-.06em}}
+.ttb{margin-top:12px;font-size:13px;background:var(--paper)}.ttb th,.ttb td{padding:7px 6px}.ttb .na,.ytb .na{color:var(--mute);font-weight:400;font-size:12px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+.ysec{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:34px 0 14px;padding-top:18px;border-top:2px solid var(--ink)}
+.ysec h2{margin:0;font:800 22px var(--head);letter-spacing:-.03em}
+#ypop{position:fixed;inset:0;z-index:40;display:none}#ypop.on{display:block}
+#ypop .dim{position:absolute;inset:0;background:rgba(60,50,35,.35)}
+#ypop .yp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1120px,94vw);max-height:90vh;overflow:auto;background:var(--plate);border-radius:18px;box-shadow:var(--sh-pop);padding:22px 24px 26px}
+@media (max-width:699px){#ypop .yp{top:auto;bottom:0;left:0;transform:none;width:100%;max-height:92vh;border-radius:18px 18px 0 0;padding:16px 14px calc(20px + env(safe-area-inset-bottom))}}
+#ypop h3{margin:0;font:800 24px var(--head);letter-spacing:-.03em;padding-right:48px}
+#ypop .yps{margin:4px 0 14px;color:var(--sub);font-size:13.5px}
+#ypop .x{position:sticky;top:0;float:right;border:2px solid transparent;background:var(--raise2);border-radius:12px;width:40px;height:40px;cursor:pointer;font-size:16px;box-shadow:var(--sh-raise2);z-index:3}
+#ypop .ygrid{margin-top:16px}
+.ytb tr.secr td{background:#f3eee5;font-weight:800;font-size:12.5px;color:var(--sub);border-bottom:1.5px solid var(--line)}
+.ytb td.up{color:var(--navy);font-weight:700}.ytb td.dn{color:var(--red);font-weight:700}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--raise);color:var(--ink);font-weight:700;padding:12px 18px;border-radius:12px;font-size:14px;z-index:70;opacity:0;pointer-events:none;transition:.2s;box-shadow:var(--sh-pop);border:2px solid var(--navy)}
 #toast.on{opacity:1}
 @media (min-width:1024px){body.pc #toast{bottom:28px}}
@@ -378,6 +417,7 @@ body.locked #inst,body.pc #inst{bottom:24px}
 </div>
 <div id="sheet"><div class="dim"></div><div class="pane" id="pane"></div></div>
 <div id="toast"></div>
+<div id="ypop"><div class="dim"></div><div class="yp"></div></div>
 <div id="inst" role="dialog" aria-label="앱 설치">
   <img src="icons/icon-192.png" alt="">
   <div class="tx"><b>앱으로 설치하기</b><small id="instSub">홈 화면에서 바로 열고, 주소창 없이 앱처럼 씁니다</small></div>
@@ -525,7 +565,7 @@ function shopGroup(list) {
 const SHOP_HEAD = (first) => `<thead><tr><th class="l">매장 / 사원</th>${first}<th>판매건수<small class="u">구독 포함</small></th><th>판매금액<small class="u">백만 · 구독 포함</small></th><th>구독건수</th><th>구독금액<small class="u">백만</small></th><th>객단가<small class="u">백만</small></th><th>비중</th><th class="bcol"></th></tr></thead>`;
 function shopRows(list, total, withStaff) {
   const max = Math.max(1, ...list.map(x => x.a || 0));
-  const row = (x, sub) => `<tr class="${sub ? 'srow' : ''}"><td class="l">${sub ? `<span class="who">${esc(x.p)}</span>` : `<b>${esc(x.s)}</b>${DEPTS.test(x.s) ? ' <span class="tag t-warn">백화점</span>' : ''}${x.man ? ' <span class="tag t-red" title="직원 합계와 다르게 수동 입력">수동</span>' : ''}`}</td><td>${!sub && x.n != null ? fmt(x.n) : ''}</td><td>${fmt(x.c)}</td><td>${sub ? fmt(x.a) : `<b>${fmt(x.a)}</b>`}</td><td>${x.sc ? fmt(x.sc) : (x.sc === 0 ? '0' : '')}</td><td>${x.sa ? fmt(x.sa) : (x.sa === 0 ? '0' : '')}</td><td>${x.c && x.a ? fmt(x.a / x.c, 1) : '–'}</td><td>${!sub && total && x.a ? fmt(x.a / total * 100) + '%' : ''}</td><td class="bcol">${sub ? '' : `<div class="sbar"><i class="${DEPTS.test(x.s) ? 'd' : ''}" style="width:${(x.a || 0) / max * 100}%"></i></div>`}</td></tr>`;
+  const row = (x, sub) => `<tr class="${sub ? 'srow' : ''}"><td class="l">${sub ? `<span class="who">${esc(x.p)}</span>` : `<b>${esc(x.s)}</b>${DEPTS.test(x.s) ? ' <span class="tag t-warn">백화점</span>' : ''}${x.man ? ' <span class="tag t-red" title="직원 합계와 다르게 수동 입력">수동</span>' : ''}`}</td><td>${!sub && x.n != null ? fmt(x.n) : ''}</td><td>${fmt(x.c)}</td><td>${sub ? fmt(x.a) : `<b>${fmt(x.a)}</b>`}</td><td>${x.sc ? fmt(x.sc) : ''}</td><td>${x.sa ? fmt(x.sa) : ''}</td><td>${x.c && x.a ? fmt(x.a / x.c, 1) : '–'}</td><td>${!sub && total && x.a ? fmt(x.a / total * 100) + '%' : ''}</td><td class="bcol">${sub ? '' : `<div class="sbar"><i class="${DEPTS.test(x.s) ? 'd' : ''}" style="width:${(x.a || 0) / max * 100}%"></i></div>`}</td></tr>`;
   return list.map(x => row(x, false) + (withStaff && x.staff ? x.staff.slice().sort((p, q) => (q.a || 0) - (p.a || 0)).map(st => row(st, true)).join('') : '')).join('');
 }
 const years = () => [...new Set(DB.events.map(e => e.y))].sort();
@@ -605,7 +645,9 @@ function bind(v) {
   $$('[data-ast]', v).forEach(b => b.onclick = () => { S.aptSt = b.dataset.ast; render(); });
   $$('[data-goto]', v).forEach(b => b.onclick = (e) => { e.preventDefault(); S.tab = b.dataset.goto; render(); scrollTo(0, 0); });
   $$('[data-ghset]', v).forEach(b => b.onclick = ghSettings);
-  const mc = $('#mchart', v), tip = $('#ctip', v);
+  const yb = $('#yrBtn', v); if (yb) yb.onclick = openYearPopup;
+  bindTrend($('#mchart', v), $('#ctip', v));
+  const mc = null, tip = null;
   if (mc && tip) {
     const show = (col) => { $$('.col.on', mc).forEach(x => x.classList.remove('on')); col.classList.add('on'); tip.innerHTML = col.dataset.tip; tip.classList.add('on');
       const card = mc.parentElement.getBoundingClientRect(), c = col.getBoundingClientRect();
@@ -625,56 +667,131 @@ function bind(v) {
 const yearChips = (all) => `<div class="chips">${all ? `<button class="chip ${S.year === 'all' ? 'on' : ''}" data-year="all">전체</button>` : ''}${years().map(y => `<button class="chip ${S.year === y ? 'on' : ''}" data-year="${y}">${String(y).slice(2)}년</button>`).join('')}</div>`;
 
 /* ---------- 요약 ---------- */
+/* ---------- 연도별 집계 ---------- */
+const YCOL = ['#b9b0a0', '#7c7a8a', '#20263a', '#e08a3e', '#1f7f8f', '#8a5a1c'];
+function yearStat(y) {
+  const done = DB.events.filter(e => e.y === y && e._done && e.tag !== '사전점검' && e.tag !== '내부');
+  const g = agg(done), A = DB.apts.filter(a => a.y === y);
+  const extracted = A.length && A.every(a => a.src);   // 24~26년: 박람회 실적에서 뽑은 목록
+  return { y, n: done.length || null, hh: g.hh || null, amt: done.length ? g.amt : null, cnt: done.length ? g.cnt : null, unit: g.unit,
+    dvm: done.length ? g.dvmAmt : null, dvc: done.length ? g.dvmCnt : null, per: g.hh && done.length ? g.amt / g.hh * 100 : null,
+    na: A.length || null, ha: A.length ? A.reduce((t, a) => t + (a.hh || 0), 0) : null,
+    lk: A.length ? A.filter(a => a._ev.length).length : null, pl: A.length && !extracted ? A.filter(a => a._ev.length).length / A.length * 100 : null,
+    months: Array.from({ length: 12 }, (_, i) => { const r = done.filter(e => e.m === i + 1); return r.length ? r.reduce((t, e) => t + (e.amt || 0), 0) : null; }),
+    lastM: done.length ? Math.max(...done.map(e => e.m)) : 0 };
+}
+const allYears = () => [...new Set([...DB.events.map(e => e.y), ...DB.apts.map(a => a.y)])].sort();
+const ycolor = (y, list) => YCOL[(list.length - 1 - list.indexOf(y)) >= 0 ? Math.max(0, YCOL.length - 1 - (list.length - 1 - list.indexOf(y))) : 0];
+function colorsFor(list) { const base = ['#20263a', '#7c7a8a', '#b9b0a0', '#d6cfc1']; const m = {}; const now = TODAY.getFullYear();
+  list.forEach(y => { m[y] = y > now ? '#e08a3e' : base[Math.min(base.length - 1, list.filter(z => z <= now && z > y).length)]; }); return m; }
+function yBars(title, unit, stats, key, d = 0, col) {
+  const vals = stats.map(x => x[key]).filter(v => v != null);
+  const mx = Math.max(1, ...vals) * 1.18;
+  let prev = null;
+  const cells = stats.map(x => { const v = x[key];
+    if (v == null) { prev = null; return `<div class="yb na"><div class="v">–</div><div class="c"><div class="emp">입력 전</div></div><div class="y">${String(x.y).slice(2)}년</div></div>`; }
+    const ch = prev != null && prev ? `<i class="${v >= prev ? 'up' : 'dn'}">${v >= prev ? '▲' : '▼'}${fmt(Math.abs((v - prev) / prev * 100))}%</i>` : '<i>&nbsp;</i>';
+    prev = v;
+    return `<div class="yb"><div class="v num">${fmt(v, d)}${ch}</div><div class="c"><div class="f" style="height:${v / mx * 100}%;background:${col[x.y]}"></div></div><div class="y">${String(x.y).slice(2)}년</div></div>`; }).join('');
+  return `<div class="ych"><div class="ct"><b>${title}</b><span>${unit}</span></div><div class="ybars">${cells}</div></div>`;
+}
+function trendChart(stats, col, idp) {
+  const W = 1000, H = 230, L = 34, R = 18, T = 26, B = 28;
+  const all = stats.flatMap(x => x.months).filter(v => v != null); const mx = Math.max(1, ...all) * 1.12;
+  const X = (i) => L + i * (W - L - R) / 11, Yp = (v) => T + (H - T - B) * (1 - v / mx);
+  const now = TODAY.getFullYear(), latest = [...stats].reverse().find(x => x.months.some(v => v != null));
+  let svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="tsvg">`;
+  [0.25, 0.5, 0.75, 1].forEach(t => svg += `<line x1="${L}" x2="${W - R}" y1="${Yp(mx * t / 1.12)}" y2="${Yp(mx * t / 1.12)}" stroke="#d9d0bf" stroke-dasharray="3 4"/>`);
+  stats.forEach(x => { const pts = x.months.map((v, i) => v == null ? null : [X(i), Yp(v)]);
+    let path = '', pen = false; pts.forEach(p => { if (!p) { pen = false; return; } path += (pen ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); pen = true; });
+    const main = x === latest;
+    svg += `<path d="${path}" fill="none" stroke="${col[x.y]}" stroke-width="${main ? 3.2 : 2}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+    pts.forEach((p) => { if (p) svg += `<circle cx="${p[0]}" cy="${p[1]}" r="${main ? 4 : 3}" fill="${col[x.y]}" vector-effect="non-scaling-stroke"/>`; }); });
+  svg += '</svg>';
+  const labels = latest ? latest.months.map((v, i) => v == null ? '' : `<span class="tl num" style="left:${X(i) / W * 100}%;top:${Yp(v) / H * 100}%;color:${col[latest.y]}">${fmt(v)}</span>`).join('') : '';
+  const cols = Array.from({ length: 12 }, (_, i) => { const tip = `<b>${i + 1}월 판매금액</b><br>` + stats.map(x => `${String(x.y).slice(2)}년 ${x.months[i] == null ? '–' : '<b>' + fmt(x.months[i]) + '</b> 백만원'}`).join('<br>');
+    return `<div class="col" data-tip="${esc(tip)}"></div>`; }).join('');
+  const months = Array.from({ length: 12 }, (_, i) => `<span style="left:${X(i) / W * 100}%">${i + 1}월</span>`).join('');
+  const table = `<div class="scrollx"><table class="tbl num ttb"><thead><tr><th class="l">연도</th>${Array.from({ length: 12 }, (_, i) => `<th>${i + 1}월</th>`).join('')}<th>합계</th></tr></thead><tbody>${[...stats].reverse().map(x => `<tr><td class="l"><i class="dot" style="background:${col[x.y]}"></i>${String(x.y).slice(2)}년</td>${x.months.map(v => `<td>${v == null ? '<span class="na">–</span>' : fmt(v)}</td>`).join('')}<td><b>${x.amt == null ? '–' : fmt(x.amt)}</b></td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="card tcard" style="position:relative"><div class="twrap" id="${idp}">${svg}${labels}<div class="tcols">${cols}</div><div class="tmon">${months}</div></div><div id="ctip" class="ctip"></div>
+    <div class="legend">${stats.map(x => `<span><i style="background:${col[x.y]};height:4px"></i>${String(x.y).slice(2)}년${x.months.every(v => v == null) ? ' (입력 전)' : ''}</span>`).join('')}<span style="margin-left:auto">점 위 숫자 = ${latest ? String(latest.y).slice(2) + '년' : ''} · 월을 누르면 연도별 숫자</span></div>${table}</div>`;
+}
+function openYearPopup() {
+  const ys = allYears(), stats = ys.map(yearStat), col = colorsFor(ys), last = stats[stats.length - 1];
+  const now = TODAY.getFullYear(), cur = stats.find(x => x.y === now);
+  const sec = (t) => `<tr class="secr"><td class="l" colspan="${ys.length + 2}">${t}</td></tr>`;
+  const cmpY = (k, pct) => { const a = stats.find(x => x.y === now - 1)?.[k], b = cur?.[k]; if (a == null || b == null || !a) return '<td></td>'; const c = pct ? b - a : (b - a) / a * 100; return `<td class="${c >= 0 ? 'up' : 'dn'}">${c >= 0 ? '▲' : '▼'} ${fmt(Math.abs(c))}${pct ? '%p' : '%'}</td>`; };
+  const row = (name, u, k, d = 0, pct) => stats.some(x => x[k] != null) ? `<tr><td class="l">${name} <small>${u}</small></td>${stats.map(x => `<td>${x[k] == null ? `<span class="na">${k === 'pl' && x.na ? '–' : '입력 전'}</span>` : fmt(x[k], d)}</td>`).join('')}${cmpY(k, pct)}</tr>` : '';
+  const table = `<div class="tblwrap" style="max-height:none"><table class="tbl num ytb"><thead><tr><th class="l">구분</th>${ys.map(y => `<th>${String(y).slice(2)}년</th>`).join('')}<th>${String(now).slice(2)} vs ${String(now - 1).slice(2)}</th></tr></thead><tbody>
+    ${sec('입주단지 · 입주년도 기준')}${row('입주 단지', '개', 'na')}${row('입주 세대', '세대', 'ha')}${row('박람회 진행 단지', '개', 'lk')}${row('박람회 진행률', '%', 'pl', 0, 1)}
+    ${sec('박람회 실적 · 박람회 개최년도 기준')}${row('박람회', '회', 'n')}${row('박람회 대상 세대', '세대', 'hh')}${row('판매금액', '백만', 'amt')}${row('판매건수', '건', 'cnt')}${row('객단가', '백만', 'unit', 1)}${row('세대당 판매', '만원', 'per', 1)}${row('DVM', '백만', 'dvm')}${row('DVM 건수', '건', 'dvc')}
+    </tbody></table></div>`;
+  const charts = [yBars('입주 세대수', '세대 · 입주년도', stats, 'ha', 0, col), yBars('입주 단지 수', '개 · 입주년도', stats, 'na', 0, col), yBars('박람회 횟수', '회', stats, 'n', 0, col), yBars('판매금액', '백만원', stats, 'amt', 0, col),
+    yBars('판매건수', '건', stats, 'cnt', 0, col), yBars('객단가', '백만원', stats, 'unit', 1, col), yBars('세대당 판매', '만원 · 판매÷대상세대', stats, 'per', 1, col), yBars('DVM', '백만원', stats, 'dvm', 0, col)].join('');
+  const partial = cur && cur.lastM && cur.lastM < 12 ? `<div class="note" style="margin-top:12px;white-space:normal">${String(now).slice(2)}년은 ${cur.lastM}월까지 실적 기준이라 합계 항목(횟수·판매금액 등)은 연말에 더 늘어납니다. 객단가·세대당 판매 같은 비율은 바로 비교해도 됩니다.</div>` : '';
+  $('#ypop .yp').innerHTML = `<button class="x" id="ypX" aria-label="닫기">✕</button><h3>연도별 요약</h3><p class="yps">입력된 데이터가 있는 연도만 표시 · 금액 백만원 · 실적이 입력되면 새 연도 칸이 자동으로 채워집니다</p>
+    ${table}${partial}<div class="ygrid">${charts}</div><h2 class="sec">월별 판매금액 추이 <small>백만원</small></h2>${trendChart(stats.filter(x => x.months.some(v => v != null)), col, 'ytrend')}`;
+  $('#ypop').classList.add('on'); document.body.style.overflow = 'hidden';
+  $('#ypX').onclick = closeYearPopup; bindTrend($('#ytrend'), $('#ypop #ctip'));
+}
+function closeYearPopup() { $('#ypop').classList.remove('on'); document.body.style.overflow = ''; }
+function bindTrend(wrap, tip) {
+  if (!wrap || !tip) return;
+  const coarse = () => matchMedia('(pointer:coarse)').matches;
+  const show = (col) => { $$('.col.on', wrap).forEach(x => x.classList.remove('on')); col.classList.add('on'); tip.innerHTML = col.dataset.tip; tip.classList.add('on');
+    const card = wrap.parentElement.getBoundingClientRect(), c = col.getBoundingClientRect();
+    let x = c.left - card.left + c.width / 2 - tip.offsetWidth / 2; x = Math.max(8, Math.min(x, card.width - tip.offsetWidth - 8));
+    tip.style.left = x + 'px'; tip.style.top = Math.max(4, c.top - card.top + 10) + 'px'; };
+  const hide = () => { tip.classList.remove('on'); $$('.col.on', wrap).forEach(x => x.classList.remove('on')); };
+  $$('.col', wrap).forEach(col => { col.onmouseenter = () => { if (!coarse()) show(col); }; col.onclick = (e) => { e.stopPropagation(); col.classList.contains('on') && tip.classList.contains('on') ? hide() : show(col); }; });
+  wrap.onmouseleave = () => { if (!coarse()) hide(); };
+}
+
+/* ---------- 요약 ---------- */
 function vHome() {
   if (S.year === 'all') S.year = Math.max(...years());
   const pc = document.body.classList.contains('pc');
+  const now = TODAY.getFullYear();
+  const y3 = [now - 1, now, now + 1], st3 = y3.map(yearStat), col3 = colorsFor(y3);
   const done = DB.events.filter(e => e.y === S.year && e._done);
   const a = agg(done);
-  const maxV = Math.max(1, ...Array.from({length: 12}, (_, i) => { const r = agg(done.filter(e => e.m === i + 1)); return Math.max(r.amt, r.target); }));
-  const chart = Array.from({length: 12}, (_, i) => {
-    const r = agg(done.filter(e => e.m === i + 1));
-    const tip = r.n || r.amt ? `<b>${S.year}년 ${i + 1}월</b> · 박람회 ${r.n}건<br>판매 <b>${fmt(r.amt)}</b> 백만원 (${fmt(r.cnt)}건)<br>목표 ${fmt(r.target)} 백만원${r.rate != null ? ` · 달성 <b>${fmt(r.rate)}%</b>` : ''}<br>객단가 ${fmt(r.unit, 1)} 백만원 · DVM ${fmt(r.dvmAmt)} 백만원` : `<b>${S.year}년 ${i + 1}월</b><br>실적 없음`;
-    const top = Math.max(r.amt, r.target) / maxV * 120;
-    return `<div class="col" data-tip="${esc(tip)}" tabindex="0"><div class="stack">${r.amt ? `<span class="vl num" style="bottom:${top + 3}px">${fmt(r.amt)}</span>` : ''}${r.target ? `<div class="tg" style="height:${r.target / maxV * 120}px"></div>` : ''}<div class="am ${r.amt >= r.target && r.amt ? 'over' : ''}" style="height:${r.amt / maxV * 120}px"></div></div><div class="lb">${i + 1}월</div></div>`;
-  }).join('');
   const upcoming = DB.events.filter(e => e._st !== 'done').sort((x, y) => x._s - y._s).slice(0, pc ? 6 : 4);
-  const cmp = years().map(y => { const r = agg(DB.events.filter(e => e.y === y && e._done)); return `<tr><td class="l"><b>${String(y).slice(2)}년</b></td><td>${fmt(r.n)}</td><td>${fmt(r.hh)}</td><td>${fmt(r.target)}</td><td>${fmt(r.amt)}</td><td><span class="rate ${rateCls(r.rate)}">${fmt(r.rate)}%</span></td><td>${fmt(r.unit, 1)}</td><td>${fmt(r.dvmAmt)}</td></tr>`; }).join('');
   const hosts = {};
-  done.filter(e => e.host && e.target).forEach(e => { const k = e.host.replace(/\(.*\)/, ''); (hosts[k] = hosts[k] || []).push(e); });
-  const hostRows = Object.entries(hosts).map(([k, r]) => [k, agg(r)]).sort((x, y) => (y[1].rate || 0) - (x[1].rate || 0))
-    .map(([k, r]) => `<tr><td class="l">${esc(k)}</td><td>${r.n}</td><td>${fmt(r.hh)}</td><td>${fmt(r.amt)}</td><td><span class="rate ${rateCls(r.rate)}">${fmt(r.rate)}%</span></td><td>${fmt(r.hh ? r.amt / r.hh * 100 : null, 1)}</td></tr>`).join('');
+  done.filter(e => e.host && e.amt != null).forEach(e => { const k = e.host.replace(/\(.*\)/, ''); (hosts[k] = hosts[k] || []).push(e); });
+  const hostRows = Object.entries(hosts).map(([k, r]) => [k, agg(r)]).sort((x, y) => (y[1].hh ? y[1].amt / y[1].hh : 0) - (x[1].hh ? x[1].amt / x[1].hh : 0))
+    .map(([k, r]) => `<tr><td class="l">${esc(k)}</td><td>${r.n}</td><td>${fmt(r.hh)}</td><td>${fmt(r.amt)}</td><td>${fmt(r.unit, 1)}</td><td><b>${fmt(r.hh ? r.amt / r.hh * 100 : null, 1)}</b></td></tr>`).join('');
   const upHtml = pc
     ? `<div class="tblwrap" style="max-height:none"><table class="tbl num"><thead><tr><th class="l">일정</th><th class="l">단지</th><th class="l">주관사</th><th>세대</th><th class="l">상태</th></tr></thead><tbody>${upcoming.map(e => `<tr class="click" data-ev="${e.id}"><td class="l">${String(e.y).slice(2)}.${esc(e.date)}</td><td class="l">${esc(e.name)}</td><td class="l">${esc(e.host || '')}</td><td>${fmt(e.hh)}</td><td class="l">${statusTag(e)}</td></tr>`).join('')}</tbody></table></div>`
     : `<div class="list">${upcoming.map(evCard).join('') || '<div class="empty">예정된 박람회가 없습니다</div>'}</div>`;
+  const shopHtml = (() => { const agg2 = {}; let ta = 0; DB.events.filter(e => e.y === S.year && e.shops).forEach(e => shopGroup(e.shops).forEach(x => { const r = agg2[x.s] = agg2[x.s] || { s: x.s, n: 0, c: 0, a: 0, sc: 0, sa: 0 }; r.n++; r.c += x.c || 0; r.a += x.a || 0; r.sc += x.sc || 0; r.sa += x.sa || 0; ta += x.a || 0; }));
+    const list = Object.values(agg2).sort((a, b) => b.a - a.a); if (!list.length) return '';
+    const nEv = DB.events.filter(e => e.y === S.year && e.shops).length;
+    return `<h2 class="sec">매장별 실적 (${S.year}년) <small>박람회 ${nEv}건 기준</small></h2><div class="tblwrap" style="max-height:${pc ? '520px' : 'none'}"><table class="tbl num">${SHOP_HEAD('<th>박람회</th>')}<tbody>${shopRows(list, ta)}</tbody></table></div>`; })();
+  const charts = [yBars('입주 세대수', '세대 · 입주년도', st3, 'ha', 0, col3), yBars('입주 단지 수', '개 · 입주년도', st3, 'na', 0, col3), yBars('박람회 횟수', '회', st3, 'n', 0, col3),
+    yBars('판매금액', '백만원', st3, 'amt', 0, col3), yBars('객단가', '백만원', st3, 'unit', 1, col3), yBars('DVM', '백만원', st3, 'dvm', 0, col3)].join('');
+  const yrBtn = `<button class="btn yrbtn" id="yrBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18" height="18"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>연도별 요약</button>`;
   return `
-  ${pc ? `<div class="pagehead"><div><h2>${S.year}년 박람회 요약</h2><p>완료 ${a.n}건 기준 · 본사전산 판매금액(부가세별도)</p></div>${yearChips(false)}</div>` : yearChips(false) + `<h2 class="sec">${S.year}년 박람회 실적 <small>완료 ${a.n}건 기준</small></h2>`}
+  <div class="pagehead"><div><h2>박람회 요약</h2><p>최근 3개년 (${y3.map(y => String(y).slice(2) + '년').join(' · ')}) · 금액 백만원</p></div>${yrBtn}</div>
+  <div class="ygrid g6">${charts}</div>
+  <h2 class="sec">월별 판매 추이 <small>최근 3개년 · 백만원</small></h2>
+  ${trendChart(st3, col3, 'mchart')}
+  <h2 class="sec">다가오는 일정 <small><a href="#" data-goto="plan">전체 보기 ›</a></small></h2>${upHtml}
+  <div class="ysec"><h2>${S.year}년 상세</h2>${yearChips(false)}</div>
   <div class="kpis k5">
     <div class="kpi hero"><div class="l">판매금액 (본사전산, 부가세별도)</div>
-      <div class="v num">${fmt(a.amt)}<small>백만원</small> <span class="rt">달성 ${fmt(a.rate)}%</span></div>
-      <div class="bar"><i style="width:${Math.min(100, a.rate || 0)}%"></i></div>
-      <div class="s">목표 ${fmt(a.target)} 백만원 · 판매 ${fmt(a.cnt)}건</div></div>
-    <div class="kpi"><div class="l">박람회</div><div class="v num">${fmt(a.n)}<small>건</small></div><div class="s">대상 ${fmt(a.hh)}세대</div></div>
+      <div class="v num">${fmt(a.amt)}<small>백만원</small></div>
+      <div class="s">판매 ${fmt(a.cnt)}건 · 박람회 ${fmt(a.n)}건 · 대상 ${fmt(a.hh)}세대</div></div>
     <div class="kpi"><div class="l">객단가</div><div class="v num">${fmt(a.unit, 1)}<small>백만원</small></div><div class="s">판매금액 ÷ 판매건수</div></div>
+    <div class="kpi"><div class="l">세대당 판매</div><div class="v num">${fmt(a.hh ? a.amt / a.hh * 100 : null, 1)}<small>만원</small></div><div class="s">판매금액 ÷ 대상 세대</div></div>
     <div class="kpi"><div class="l">가전 실판매 마감</div><div class="v num">${fmt(a.closeAmt)}<small>백만원</small></div><div class="s">${a.closeCnt ? fmt(a.closeCnt) + '건 · ' : ''}부가세포함</div></div>
     <div class="kpi"><div class="l">DVM</div><div class="v num">${fmt(a.dvmAmt)}<small>백만원</small></div><div class="s">${fmt(a.dvmCnt)}건</div></div>
   </div>
-  <div class="grid2">
-    <div><h2 class="sec">월별 판매 vs 목표 <small>백만원</small></h2>
-      <div class="card" style="position:relative"><div class="mchart" id="mchart">${chart}</div><div id="ctip" class="ctip"></div>
-      <div class="legend"><span><i style="background:#7c7a8a"></i>판매금액 (백만원)</span><span><i style="background:var(--navy)"></i>목표 달성</span><span><i style="border:1.5px dashed var(--crop)"></i>목표</span></div></div></div>
-    <div><h2 class="sec">다가오는 일정 <small><a href="#" data-goto="plan" >전체 보기 ›</a></small></h2>${upHtml}</div>
+  <div>
+    <div>${hostRows ? `<h2 class="sec">주관사별 성과 (${S.year}년) <small>세대당 판매 높은 순 · 만원</small></h2>
+      <div class="tblwrap" style="max-height:none"><table class="tbl num"><thead><tr><th class="l">주관사</th><th>건수</th><th>세대</th><th>판매<small class="u">백만</small></th><th>객단가<small class="u">백만</small></th><th>세대당<small class="u">만원</small></th></tr></thead><tbody>${hostRows}</tbody></table></div>` : ''}</div>
+    <div>${shopHtml}</div>
   </div>
-  <div class="grid2">
-    <div><h2 class="sec">연도별 비교 <small>실적 있는 박람회만</small></h2>
-      <div class="card scrollx" style="padding:4px 6px"><table class="tbl num"><thead><tr><th class="l">연도</th><th>건수</th><th>세대</th><th>목표<small class="u">백만</small></th><th>판매<small class="u">백만</small></th><th>달성률</th><th>객단가<small class="u">백만</small></th><th>DVM<small class="u">백만</small></th></tr></thead><tbody>${cmp}</tbody></table></div></div>
-    <div>${hostRows ? `<h2 class="sec">주관사별 성과 (${S.year}년) <small>세대당 = 판매 ÷ 세대 (만원)</small></h2>
-      <div class="card scrollx" style="padding:4px 6px"><table class="tbl num"><thead><tr><th class="l">주관사</th><th>건수</th><th>세대</th><th>판매<small class="u">백만</small></th><th>달성률</th><th>세대당</th></tr></thead><tbody>${hostRows}</tbody></table></div>` : ''}</div>
-  </div>
-  ${(() => { const agg2 = {}; let ta = 0; DB.events.filter(e => e.y === S.year && e.shops).forEach(e => shopGroup(e.shops).forEach(x => { const r = agg2[x.s] = agg2[x.s] || { s: x.s, n: 0, c: 0, a: 0, sc: 0, sa: 0 }; r.n++; r.c += x.c || 0; r.a += x.a || 0; r.sc += x.sc || 0; r.sa += x.sa || 0; ta += x.a || 0; }));
-    const list = Object.values(agg2).sort((a, b) => b.a - a.a); if (!list.length) return '';
-    const nEv = DB.events.filter(e => e.y === S.year && e.shops).length;
-    return `<h2 class="sec">매장별 실적 (${S.year}년) <small>지점별실적 시트 · 박람회 ${nEv}건 기준</small></h2><div class="tblwrap" style="max-height:${document.body.classList.contains('pc') ? '520px' : 'none'}"><table class="tbl num">${SHOP_HEAD('<th>박람회</th>')}<tbody>${shopRows(list, ta)}</tbody></table></div>`; })()}
-  <div class="foot">· 합계는 각 박람회 행을 더해 계산합니다. 원본 시트의 월 합계 셀과 일부 다를 수 있습니다(예: 24년 2월 DVM, 25년 마감건수).<br>· 달성률 = 판매금액 ÷ 목표 (목표가 있는 박람회만).</div>`;
+  <div class="foot">· 합계는 각 박람회 행을 더해 계산합니다 · 입주 세대수·단지 수는 입주년도, 나머지는 박람회 개최년도 기준입니다.</div>`;
 }
 
 /* ---------- 실적: 모바일 카드 ---------- */
@@ -828,7 +945,8 @@ function openSheet(html) {
 }
 function closeSheet() { $('#sheet').classList.remove('on'); document.body.style.overflow = ''; }
 $('#sheet .dim').onclick = closeSheet;
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+$('#ypop .dim').onclick = closeYearPopup;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); closeYearPopup(); } });
 function storesHtml(s) {
   if (!s || (!s.type && !(s.dp || []).length && !(s.dept || []).length)) return '–';
   return `<div class="stores">${s.type ? `<span style="background:var(--navy);color:#fff;box-shadow:none">${esc(s.type)}</span>` : ''}${(s.dp || []).map(x => `<span>${esc(x)}</span>`).join('')}${(s.dept || []).map(x => `<span class="d">${esc(x)}</span>`).join('')}</div>`;
