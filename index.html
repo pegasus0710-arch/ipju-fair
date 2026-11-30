@@ -538,6 +538,24 @@ function render() {
   v.innerHTML = ({ home: vHome, list: pc ? vListPC : vList, plan: vPlan, apt: pc ? vAptPC : vApt })[S.tab]();
   bind(v);
 }
+// 검색 입력 중: 입력칸은 그대로 두고 나머지만 다시 그림 (한글 조합 유지)
+function liveRender(input) {
+  const v = $('#view'), pc = document.body.classList.contains('pc');
+  const tmp = document.createElement('div');
+  tmp.innerHTML = ({ home: vHome, list: pc ? vListPC : vList, plan: vPlan, apt: pc ? vAptPC : vApt })[S.tab]();
+  const patch = (live, fresh) => {
+    const lk = [...live.children], fk = [...fresh.children];
+    const i = lk.findIndex(c => c === input || c.contains(input));
+    if (i < 0 || !fk[i]) { live.replaceChildren(...fresh.childNodes); return false; }
+    for (let j = 0; j < i; j++) if (!lk[j].isEqualNode(fk[j])) lk[j].replaceWith(fk[j]);
+    if (lk[i] !== input) { if (!patch(lk[i], fk[i])) return false; }
+    lk.slice(i + 1).forEach(c => c.remove());
+    fk.slice(i + 1).forEach(c => live.appendChild(c));
+    return true;
+  };
+  if (!patch(v, tmp)) { render(); const n = $('#' + input.id); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } return; }
+  bind(v);
+}
 function bind(v) {
   $$('[data-year]', v).forEach(b => b.onclick = () => { S.year = b.dataset.year === 'all' ? 'all' : +b.dataset.year; render(); });
   $$('[data-ay]', v).forEach(b => b.onclick = () => { S.aptYear = +b.dataset.ay; S.aptMonth = 0; render(); });
@@ -562,7 +580,7 @@ function bind(v) {
   const na = $('#newApt', v); if (na) na.onclick = () => openApt(null);
   for (const [id, k] of [['q', 'q'], ['aq', 'aptQ']]) {
     const q = $('#' + id, v); if (!q) continue;
-    q.oninput = () => { S[k] = q.value; const p = q.selectionStart; render(); const n = $('#' + id); n.focus(); n.setSelectionRange(p, p); };
+    q.oninput = () => { S[k] = q.value; liveRender(q); };
   }
 }
 const yearChips = (all) => `<div class="chips">${all ? `<button class="chip ${S.year === 'all' ? 'on' : ''}" data-year="all">전체</button>` : ''}${years().map(y => `<button class="chip ${S.year === y ? 'on' : ''}" data-year="${y}">${String(y).slice(2)}년</button>`).join('')}</div>`;
