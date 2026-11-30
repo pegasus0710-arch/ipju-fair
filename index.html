@@ -386,6 +386,32 @@ body.locked #inst,body.pc #inst{bottom:24px}
 #ypop .ygrid{margin-top:16px}
 .ytb tr.secr td{background:#f3eee5;font-weight:800;font-size:12.5px;color:var(--sub);border-bottom:1.5px solid var(--line)}
 .ytb td.up{color:var(--navy);font-weight:700}.ytb td.dn{color:var(--red);font-weight:700}
+/* 월별 패널: 입주월/박람회월 */
+.aptTop{display:grid;gap:12px;margin-bottom:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:1024px){body.pc .aptTop{grid-template-columns:300px minmax(0,1fr);align-items:stretch}}
+.mpanel{background:var(--raise);border-radius:var(--r);box-shadow:var(--sh-raise);padding:12px 14px}
+.mbasis{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--sink);box-shadow:var(--sh-sink)}
+.mbasis button{border:2px solid transparent;background:none;height:34px;padding:0 12px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--sub);cursor:pointer}
+.mbasis button.on{background:var(--raise2);box-shadow:var(--sh-raise2);color:var(--ink);font-weight:800;border-color:var(--navy)}
+.mlegend{display:flex;gap:14px;align-items:center;font-size:12.5px;color:var(--sub);margin:10px 2px 6px;flex-wrap:wrap}
+.mlegend i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--navy);vertical-align:-1px;margin-right:4px}
+.mlegend .nb{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:6px;background:var(--amber);color:#fff;font-size:11px;margin-right:2px}
+.mlegend .warn{color:var(--red);font-weight:700}
+.mbars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;height:170px;background:var(--sink);box-shadow:var(--sh-sink);border-radius:10px;padding:8px 4px 4px}
+.mb{border:2px solid transparent;background:none;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 0;cursor:pointer;min-width:0;min-height:0;position:relative}
+.mb:hover{border-color:var(--navy)}
+.mb.on{background:var(--press);box-shadow:var(--sh-press);border-color:var(--navy)}
+.mb.zero{cursor:default;opacity:.55}.mb.zero:hover{border-color:transparent}
+.mb .n{min-width:22px;height:20px;border-radius:7px;background:var(--amber);color:#fff;font:800 12.5px var(--head);display:grid;place-items:center;padding:0 4px}
+.mb.zero .n{background:none}
+.mb .bw{flex:1 1 0;min-height:0;width:58%;display:flex;align-items:flex-end}
+.mb .bf{display:block;width:100%;background:var(--navy);border-radius:4px 4px 0 0;min-height:0}
+.mb.on .bf{background:var(--amber)}
+.mb .hh{font:600 11px var(--mono);color:var(--sub);white-space:nowrap;letter-spacing:-.05em;height:14px}
+.mb .hh .sh{display:none}
+.mb .mm{font:400 11.5px var(--mono);color:var(--mute);white-space:nowrap}
+@media (max-width:1100px){.mb .hh .full{display:none}.mb .hh .sh{display:inline}}
+@media (max-width:699px){.mbars{height:150px;gap:2px;padding:6px 2px 2px}.mb .n{min-width:18px;height:18px;font-size:11px}.mb .hh{font-size:9.5px}.mb .mm{font-size:10px;letter-spacing:-.08em}.mb .bw{width:70%}}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--raise);color:var(--ink);font-weight:700;padding:12px 18px;border-radius:12px;font-size:14px;z-index:70;opacity:0;pointer-events:none;transition:.2s;box-shadow:var(--sh-pop);border:2px solid var(--navy)}
 #toast.on{opacity:1}
 @media (min-width:1024px){body.pc #toast{bottom:28px}}
@@ -447,7 +473,7 @@ const KEY = 'ipju_fair_pw', TKEY = 'ipju_fair_gh';
 const TODAY = new Date();
 const isPC = () => window.matchMedia('(min-width:1024px)').matches && window.matchMedia('(pointer:fine)').matches;
 let DB = null, PW = null, SHA = null;
-const S = { tab: 'home', year: 2026, q: '', aptYear: null, aptMonth: 0, aptSido: '전체', aptQ: '', aptSt: '전체', edit: false, dirty: new Set() };
+const S = { tab: 'home', year: 2026, q: '', aptYear: null, aptMonth: 0, aptBasis: 'move', aptSido: '전체', aptQ: '', aptSt: '전체', edit: false, dirty: new Set() };
 const APT_ST = ['미착수', '협의중', '박람회확정', '진행완료', '보류'];
 const ST_CLS = {'미착수': 't-gray', '협의중': 't-warn', '박람회확정': 't-blue', '진행완료': 't-green', '보류': 't-red'};
 const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } };
@@ -640,6 +666,7 @@ function bind(v) {
   $$('[data-ay]', v).forEach(b => b.onclick = () => { S.aptYear = +b.dataset.ay; S.aptMonth = 0; render(); });
   $$('[data-ev]', v).forEach(b => b.onclick = () => openEvent(b.dataset.ev));
   $$('[data-apt]', v).forEach(b => b.onclick = () => openApt(b.dataset.apt));
+  $$('[data-basis]', v).forEach(b => b.onclick = () => { if (S.aptBasis === b.dataset.basis) return; S.aptBasis = b.dataset.basis; S.aptMonth = 0; const ys = aptYears(); if (!ys.includes(S.aptYear)) S.aptYear = ys.includes(TODAY.getFullYear()) ? TODAY.getFullYear() : ys[ys.length - 1]; render(); });
   $$('[data-am]', v).forEach(b => b.onclick = () => { S.aptMonth = +b.dataset.am === S.aptMonth ? 0 : +b.dataset.am; render(); });
   $$('[data-sido]', v).forEach(b => b.onclick = () => { S.aptSido = b.dataset.sido; render(); });
   $$('[data-ast]', v).forEach(b => b.onclick = () => { S.aptSt = b.dataset.ast; render(); });
@@ -862,19 +889,19 @@ function vPlan() {
   }
   let aptBody;
   if (pc) {
-    aptBody = `<div class="tblwrap" style="max-height:none"><table class="tbl num"><thead><tr><th>입주</th><th class="l">단지명</th><th class="l">지역</th><th class="l">유형</th><th>세대</th><th class="l">박람회 권장 시기</th></tr></thead><tbody>`
-      + soon.map(a => `<tr class="click" data-apt="${a.id}"><td>${a.m}월</td><td class="l"><b>${esc(a.name)}</b>${a.flag ? ' <span class="tag t-warn">시트</span>' : ''}</td><td class="l">${esc(sidoS(a.sido))} ${esc(a.sigungu)} ${esc(a.dong)}</td><td class="l">${esc(a.type)}</td><td>${fmt(a.hh)}</td><td class="l">${a._recLabel}</td></tr>`).join('')
-      + (soon.length ? '' : '<tr><td colspan="6" class="l empty">없음</td></tr>') + '</tbody></table></div>';
+    aptBody = `<div class="tblwrap" style="max-height:none"><table class="tbl num"><thead><tr><th>입주</th><th class="l">단지명</th><th class="l">지역</th><th class="l">유형</th><th>세대</th></tr></thead><tbody>`
+      + soon.map(a => `<tr class="click" data-apt="${a.id}"><td>${a.m}월</td><td class="l"><b>${esc(a.name)}</b>${a.flag ? ' <span class="tag t-warn">시트</span>' : ''}</td><td class="l">${esc(sidoS(a.sido))} ${esc(a.sigungu)} ${esc(a.dong)}</td><td class="l">${esc(a.type)}</td><td>${fmt(a.hh)}</td></tr>`).join('')
+      + (soon.length ? '' : '<tr><td colspan="5" class="l empty">없음</td></tr>') + '</tbody></table></div>';
   } else {
-    aptBody = `<div class="rows">${soon.map(a => `<div class="row" data-apt="${a.id}"><div class="d mono">${a.m}월<small>권장 ${a._recLabel}</small></div><div class="b"><div class="n">${esc(a.name)}</div><div class="s">${esc(sidoS(a.sido))} ${esc(a.sigungu)} · ${esc(a.type)}</div></div><div class="h num">${fmt(a.hh)}</div></div>`).join('')}</div>` || '';
+    aptBody = `<div class="rows">${soon.map(a => `<div class="row" data-apt="${a.id}"><div class="d mono">${a.m}월</div><div class="b"><div class="n">${esc(a.name)}</div><div class="s">${esc(sidoS(a.sido))} ${esc(a.sigungu)} · ${esc(a.type)}</div></div><div class="h num">${fmt(a.hh)}</div></div>`).join('')}</div>` || '';
     if (!soon.length) aptBody = '<div class="empty">없음</div>';
   }
   return `${head}
   ${pc ? '' : `<h2 class="sec" style="margin-top:4px">박람회 일정 <small>대기 ${plan.filter(e => e._st === 'wait').length} · 예정 ${plan.filter(e => e._st === 'plan').length}</small></h2>`}
   ${evBody}
-  <h2 class="sec">${String(ny).slice(2)}년 1~4월 입주 · 박람회 미배정 <small>${soon.length}개 단지 · 입주 1~2개월 전 개최가 일반적</small></h2>
+  <h2 class="sec">${String(ny).slice(2)}년 1~4월 입주 · 박람회 미배정 <small>${soon.length}개 단지</small></h2>
   ${aptBody}
-  <div class="foot">· 26년 박람회는 평균 입주 1~2개월 전에 열렸습니다(26년 실적 기준).</div>`;
+  `;
 }
 
 /* ---------- 입주단지 ---------- */
@@ -883,7 +910,7 @@ function aptStatus(a) {
   if (a.mg.status && a.mg.status !== '미착수') return `<span class="tag ${ST_CLS[a.mg.status]}">${esc(a.mg.status)}</span>${a.mg.fairDate ? `<span class="tag t-gray">${esc(a.mg.fairDate)}</span>` : ''}`;
   if (a._ev.some(e => e._done)) { const g = a._agg; return `<span class="tag t-green">박람회 ${a._ev.filter(e => e._done).length}회</span>${g.amt ? `<span class="tag t-gray">판매 ${fmt(g.amt)}백만${g.rate != null ? ' · ' + fmt(g.rate) + '%' : ''}</span>` : ''}`; }
   if (a._ev.length) return '<span class="tag t-green">진행 이력</span>';
-  return a._recLabel ? `<span class="tag t-gray">박람회 권장 ${a._recLabel}</span>` : '';
+  return '';
 }
 function aptCard(a) {
   return `<div class="apt" data-apt="${a.id}"><div class="mo">${a.m ? `${a.m}<small>월</small>` : `<small style="margin:0">${String(a.y).slice(2)}년</small>`}</div>
@@ -892,16 +919,33 @@ function aptCard(a) {
 }
 function aptBase() {
   const q = norm(S.aptQ);
-  return DB.apts.filter(a => a.y === S.aptYear && (S.aptSido === '전체' || a.sido === S.aptSido) && (S.aptSt === '전체' || a._st === S.aptSt) && (!q || a._n.includes(q) || norm(a.sigungu + a.dong).includes(q)));
+  const inYear = (a) => S.aptBasis === 'fair' ? a._ev.some(e => e.y === S.aptYear && e.tag !== '사전점검') : a.y === S.aptYear;
+  return DB.apts.filter(a => inYear(a) && (S.aptSido === '전체' || a.sido === S.aptSido) && (S.aptSt === '전체' || a._st === S.aptSt) && (!q || a._n.includes(q) || norm(a.sigungu + a.dong).includes(q)));
 }
+const aptYears = () => S.aptBasis === 'fair' ? [...new Set(DB.events.filter(e => DB.apts.some(a => a._ev.includes(e))).map(e => e.y))].sort() : [...new Set(DB.apts.map(a => a.y))].sort();
 function aptFilters() {
-  const ys = [...new Set(DB.apts.map(a => a.y))].sort();
-  const sidos = ['전체', ...new Set(DB.apts.filter(a => a.y === S.aptYear).map(a => a.sido))];
-  return `${ys.length > 1 ? `<div class="chips">${ys.map(y => `<button class="chip ${S.aptYear === y ? 'on' : ''}" data-ay="${y}">${String(y).slice(2)}년 입주</button>`).join('')}</div>` : ''}
+  const ys = aptYears();
+  const sidos = ['전체', ...new Set(DB.apts.filter(a => S.aptBasis === 'fair' ? a._ev.some(e => e.y === S.aptYear) : a.y === S.aptYear).map(a => a.sido))];
+  return `${ys.length > 1 ? `<div class="chips">${ys.map(y => `<button class="chip ${S.aptYear === y ? 'on' : ''}" data-ay="${y}">${String(y).slice(2)}년 ${S.aptBasis === 'fair' ? '박람회' : '입주'}</button>`).join('')}</div>` : ''}
     <div class="chips">${sidos.map(s => `<button class="chip ${S.aptSido === s ? 'on' : ''}" data-sido="${esc(s)}">${esc(sidoS(s)) || '지역 미상'}</button>`).join('')}</div>
     <div class="chips">${['전체', ...APT_ST].map(s => `<button class="chip ${S.aptSt === s ? 'on' : ''}" data-ast="${s}">${s}</button>`).join('')}</div>`;
 }
+const fairMonths = (a) => [...new Set(a._ev.filter(e => e.y === S.aptYear && e.tag !== '사전점검').map(e => e.m))];
+const inMonth = (a, m) => S.aptBasis === 'fair' ? fairMonths(a).includes(m) : a.m === m;
 function monthGrid(base) {
+  const fair = S.aptBasis === 'fair';
+  const toggle = `<div class="mbasis"><button class="${fair ? '' : 'on'}" data-basis="move">입주월 기준</button><button class="${fair ? 'on' : ''}" data-basis="fair">박람회월 기준</button></div>`;
+  const per = Array.from({ length: 12 }, (_, i) => { const m = i + 1, A = base.filter(a => inMonth(a, m));
+    const n = fair ? A.reduce((t, a) => t + a._ev.filter(e => e.y === S.aptYear && e.m === m && e.tag !== '사전점검').length, 0) : A.length;
+    return { m, A, n, hh: A.reduce((t, a) => t + (a.hh || 0), 0) }; });
+  const unk = fair ? 0 : base.filter(a => !a.m).length;
+  const mx = Math.max(1, ...per.map(x => x.hh));
+  const short = (v) => v >= 10000 ? (v / 10000).toFixed(1).replace(/\.0$/, '') + '만' : v >= 1000 ? (v / 1000).toFixed(1).replace(/\.0$/, '') + '천' : String(v);
+  const cells = per.map(x => `<button class="mb ${S.aptMonth === x.m ? 'on' : ''} ${x.n ? '' : 'zero'}" data-am="${x.m}" title="${x.m}월 · ${x.n}${fair ? '회' : '개 단지'} · ${fmt(x.hh)}세대">
+      <span class="n">${x.n || ''}</span><span class="bw"><span class="bf" style="height:${x.hh / mx * 100}%"></span></span><span class="hh"><b class="full">${x.hh ? fmt(x.hh) : ''}</b><b class="sh">${x.hh ? short(x.hh) : ''}</b></span><span class="mm">${x.m}월</span></button>`).join('');
+  return `<div class="mpanel">${toggle}<div class="mlegend"><span><b class="nb">3</b> ${fair ? '박람회 횟수' : '입주 단지 수'}</span><span><i></i>세대수</span>${unk ? `<span class="warn">입주월 미상 ${unk}개</span>` : ''}</div><div class="mbars">${cells}</div></div>`;
+}
+function monthGridOld(base) {
   const unk = base.filter(a => !a.m);
   if (unk.length && unk.length === base.length) return `<div class="note" style="margin:0">${S.aptYear}년 단지는 원본 실적 시트에 입주월이 없어 월별로 나누지 않았습니다. PC 편집 모드에서 입주월을 입력하면 월별로 정리됩니다.</div>`;
   return `<div class="mgrid">${Array.from({length: 12}, (_, i) => { const r = base.filter(a => a.m === i + 1); return `<div class="mcell ${S.aptMonth === i + 1 ? 'on' : ''} ${r.length ? '' : 'zero'}" data-am="${i + 1}"><div class="m">${i + 1}월</div><div class="c">${r.length}</div><div class="h num">${r.length ? fmt(r.reduce((t, a) => t + a.hh, 0)) : '–'}</div></div>`; }).join('')}</div>`;
@@ -911,12 +955,12 @@ function aptSummary(rows) {
   const byType = ['분양', '임대', '조합'].map(t => { const r = rows.filter(a => a.type === t); return r.length ? `${t} ${r.length}` : ''; }).filter(Boolean).join(' · ');
   const bySt = APT_ST.map(s => { const n = rows.filter(a => a._st === s).length; return n ? `${s} ${n}` : ''; }).filter(Boolean).join(' · ');
   const g = agg(rows.flatMap(a => a._ev.filter(e => e._done)));
-  return `<div class="kpi hero"><div class="l">${S.aptYear}년 충청 입주${S.aptYear > TODAY.getFullYear() ? ' 예정' : ''} 단지${S.aptSido !== '전체' ? ' · ' + esc(sidoS(S.aptSido)) : ''}${S.aptMonth ? ' · ' + S.aptMonth + '월' : ''}</div>
+  return `<div class="kpi hero"><div class="l">${S.aptBasis === 'fair' ? `${S.aptYear}년 박람회 진행 단지` : `${S.aptYear}년 충청 입주${S.aptYear > TODAY.getFullYear() ? ' 예정' : ''} 단지`}${S.aptSido !== '전체' ? ' · ' + esc(sidoS(S.aptSido)) : ''}${S.aptMonth ? ' · ' + S.aptMonth + '월' + (S.aptBasis === 'fair' ? ' 박람회' : ' 입주') : ''}</div>
       <div class="v num">${rows.length}<small>개 단지</small> <span style="font-size:18px;margin-left:6px">${fmt(tot)}<small>세대</small></span></div>
-      <div class="s">${byType}${bySt ? ' | ' + bySt : ''}${g.amt ? ` | 박람회 판매 ${fmt(g.amt)} / 목표 ${fmt(g.target)} 백만원${g.rate != null ? ` (${fmt(g.rate)}%)` : ''}` : ''}</div></div>`;
+      <div class="s">${byType}${bySt ? ' | ' + bySt : ''}${g.amt ? ` | 박람회 판매 ${fmt(g.amt)} 백만원 · 객단가 ${fmt(g.unit, 1)}` : ''}</div></div>`;
 }
 function vApt() {
-  const base = aptBase(), rows = base.filter(a => !S.aptMonth || a.m === S.aptMonth);
+  const base = aptBase(), rows = base.filter(a => !S.aptMonth || inMonth(a, S.aptMonth));
   return `<div class="kpis" style="margin-bottom:12px">${aptSummary(rows)}</div>${monthGrid(base)}
   <div style="margin-top:12px;display:grid;gap:6px">${aptFilters()}</div>
   <input id="aq" class="search" placeholder="단지명 · 지역 검색" value="${esc(S.aptQ)}">
@@ -924,13 +968,13 @@ function vApt() {
   <div class="foot">· 출처: 27년 = 뉴홈 연간 카렌다(통합 관리 시트) · 24~26년 = 박람회 실적 시트에서 단지 추출(지역은 단지명으로 추정)<br>· ‘시트 표시’ = 원본 시트의 외부박람회(1차) 칸이 주황색으로 칠해진 단지입니다.</div>`;
 }
 function vAptPC() {
-  const base = aptBase(), rows = base.filter(a => !S.aptMonth || a.m === S.aptMonth).sort((a, b) => (a.m || 0) - (b.m || 0) || b.hh - a.hh);
-  const fairOf = (a) => a._plan ? `${String(a._plan.y).slice(2)}.${esc(a._plan.date)}` : (a.mg.fairDate ? esc(a.mg.fairDate) : (a._ev.find(e => e._done) ? a._ev.filter(e => e._done).map(e => `${String(e.y).slice(2)}.${esc(e.date)}${e.cha === 2 ? '(2차)' : ''}`).join(', ') : (a._recLabel ? `<span style="color:var(--mute)">권장 ${a._recLabel}</span>` : '')));
+  const base = aptBase(), rows = base.filter(a => !S.aptMonth || inMonth(a, S.aptMonth)).sort((a, b) => (a.m || 0) - (b.m || 0) || b.hh - a.hh);
+  const fairOf = (a) => a._plan ? `${String(a._plan.y).slice(2)}.${esc(a._plan.date)}` : (a.mg.fairDate ? esc(a.mg.fairDate) : (a._ev.find(e => e._done) ? a._ev.filter(e => e._done).map(e => `${String(e.y).slice(2)}.${esc(e.date)}${e.cha === 2 ? '(2차)' : ''}`).join(', ') : ''));
   const hostOf = (a) => esc(a._plan?.host || a.mg.host || a._ev[0]?.host || '');
   const tr = rows.map(a => `<tr class="click ${S.dirty.has(a.id) ? 'dirty' : ''}" data-apt="${a.id}"><td>${a.m ? a.m + '월' : '–'}</td><td class="l"><b>${esc(a.name)}</b>${a.flag ? ' <span class="tag t-warn">시트</span>' : ''}</td><td class="l">${esc(sidoS(a.sido))} ${esc(a.sigungu)} ${esc(a.dong)}</td><td class="l">${esc(a.type)}</td><td>${fmt(a.hh)}</td><td class="l"><span class="tag ${ST_CLS[a._st]}">${a._st}</span></td><td class="l">${fairOf(a)}</td><td>${a._agg.amt ? fmt(a._agg.amt) : ''}</td><td>${a._agg.rate != null ? `<span class="rate ${rateCls(a._agg.rate)}">${fmt(a._agg.rate)}%</span>` : ''}</td><td class="l">${hostOf(a)}</td><td class="l">${esc(a.mg.invite || '')}</td><td class="l">${esc((a.mg.stores || '').slice(0, 24))}</td><td class="l" style="max-width:240px;overflow:hidden;text-overflow:ellipsis">${esc(a.mg.memo || '')}</td></tr>`).join('');
   return `<div class="pagehead"><div><h2>입주단지 관리</h2><p>입주 예정 단지별 박람회·고객초청·배정점 관리${S.edit ? ' · 행을 클릭해 수정' : ''}</p></div>
     <div class="toolbar"><input id="aq" class="search" placeholder="단지명 · 지역 검색" value="${esc(S.aptQ)}">${savePill()}${S.edit ? '<button class="btn pri" id="newApt">+ 단지 추가</button>' : ''}</div></div>
-  <div class="grid2" style="grid-template-columns:1fr 1.4fr;margin-bottom:12px"><div class="kpis" style="grid-template-columns:1fr">${aptSummary(rows)}</div><div>${monthGrid(base)}</div></div>
+  <div class="aptTop"><div class="kpis" style="grid-template-columns:1fr">${aptSummary(rows)}</div>${monthGrid(base)}</div>
   <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px">${aptFilters().replace(/<div class="chips">/g, '<div class="chips" style="flex-wrap:wrap">')}</div>
   <div class="tblwrap"><table class="tbl num"><thead><tr><th>입주</th><th class="l">단지명</th><th class="l">지역</th><th class="l">유형</th><th>세대</th><th class="l">상태</th><th class="l">박람회</th><th>판매<small class="u">백만</small></th><th>달성률</th><th class="l">주관사</th><th class="l">고객초청</th><th class="l">배정점</th><th class="l">메모</th></tr></thead><tbody>${tr || '<tr><td colspan="13" class="l empty">해당 단지가 없습니다</td></tr>'}</tbody></table></div>`;
 }
@@ -1115,7 +1159,7 @@ function openApt(id) {
   if (S.edit && document.body.classList.contains('pc')) return editApt(a, isNew);
   const rm = !a.m ? '' : a.m - 2 < 1 ? `${a.y - 1}년 ${12 + a.m - 2}월` : `${a.y}년 ${a.m - 2}월`;
   const mg = a.mg || {};
-  const kv = [['입주', `${a.y}년 ${a.m ? a.m + '월' : '(월 미상)'}`], ['지역', `${esc(a.sido)} ${esc(a.sigungu)} ${esc(a.dong)}`], ['유형', esc(a.type)], ['세대수', fmt(a.hh) + '세대'], ...(rm && a.y > TODAY.getFullYear() ? [['권장 박람회', `${rm} ~ 입주 1개월 전`]] : []), ...(a._agg.amt ? [['박람회 실적', `판매 ${fmt(a._agg.amt)} / 목표 ${fmt(a._agg.target)} 백만원${a._agg.rate != null ? ` · <b class="rate ${rateCls(a._agg.rate)}">${fmt(a._agg.rate)}%</b>` : ''}`]] : [])];
+  const kv = [['입주', `${a.y}년 ${a.m ? a.m + '월' : '(월 미상)'}`], ['지역', `${esc(a.sido)} ${esc(a.sigungu)} ${esc(a.dong)}`], ['유형', esc(a.type)], ['세대수', fmt(a.hh) + '세대'], ...(a._agg.amt ? [['박람회 실적', `판매 ${fmt(a._agg.amt)} / 목표 ${fmt(a._agg.target)} 백만원${a._agg.rate != null ? ` · <b class="rate ${rateCls(a._agg.rate)}">${fmt(a._agg.rate)}%</b>` : ''}`]] : [])];
   const mk = [['상태', `<span class="tag ${ST_CLS[a._st]}">${a._st}</span>`], ['박람회 일정', esc(mg.fairDate) || '–'], ['주관사 / 장소', [mg.host, mg.venue].filter(Boolean).map(esc).join(' · ') || '–'], ['고객초청행사', esc(mg.invite) || '–'], ['배정점', esc(mg.stores) || '–'], ['공략현황', esc(mg.attack) || '–']];
   openSheet(`<h3>${esc(a.name)}</h3><div><span class="tag t-blue">${a.y % 100}년 ${a.m ? a.m + '월 ' : ''}입주</span>${a.flag ? '<span class="tag t-warn">시트 주황 표시</span>' : ''}</div>
     <div class="kv">${kv.map(([k, v]) => `<div>${k}</div><div class="num">${v}</div>`).join('')}</div>
@@ -1126,7 +1170,7 @@ function openApt(id) {
 }
 function editApt(a, isNew) {
   const mg = a.mg || {};
-  openSheet(`<h3>${isNew ? '입주단지 추가' : '입주단지 관리'}</h3><div style="color:var(--sub);font-size:13px">${isNew ? '' : esc(a.name) + ' · ' + a.y + '년 ' + (a.m ? a.m + '월 ' : '') + '입주' + (a._recLabel && a.y > TODAY.getFullYear() ? ' · 권장 박람회 ' + a._recLabel : '')}</div>
+  openSheet(`<h3>${isNew ? '입주단지 추가' : '입주단지 관리'}</h3><div style="color:var(--sub);font-size:13px">${isNew ? '' : esc(a.name) + ' · ' + a.y + '년 ' + (a.m ? a.m + '월 ' : '') + '입주' + ''}</div>
   <form class="form" id="af">
     <div class="grp" style="border:0;margin:0;padding:0">단지 정보</div>
     ${F('name', 'MIS 입력 아파트명', a.name, {w: 6})}
