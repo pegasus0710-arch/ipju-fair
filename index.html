@@ -449,6 +449,28 @@ body.locked #inst,body.pc #inst{bottom:24px}
 .shopsum td.barc b,.shopsum td.barc{z-index:1}
 @media (max-width:699px){.shopsum td.barc,.shopsum th.wide{min-width:120px}.shopsum .ib{right:44px}}
 .chips.ywrap{flex-wrap:wrap;overflow:visible}
+/* 입주단지 요약 카드 */
+.asum{display:flex;flex-direction:column;gap:10px}
+.asum .l{font:700 15px var(--head);color:var(--ink);letter-spacing:-.02em}
+.asum .asub{font:600 12.5px "Pretendard Variable",Pretendard,sans-serif;color:var(--navy);background:var(--sink);border-radius:6px;padding:2px 7px;margin-left:4px}
+.asum .v{margin:0;font-size:38px}
+.asum .v .hh{font-size:22px;margin-left:14px}
+.asum .arow{display:flex;gap:10px;align-items:flex-start;padding-top:9px;border-top:1px solid var(--line2)}
+.asum .ak{flex:0 0 62px;font-size:12.5px;font-weight:700;color:var(--mute);padding-top:3px}
+.asum .av{flex:1;display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.asum .av.col{flex-direction:column;gap:7px}
+.asum .pill{font-size:13px;color:var(--sub);background:var(--sink);border-radius:7px;padding:3px 9px;box-shadow:inset 1px 1px 3px rgba(160,140,108,.35)}
+.asum .pill b{color:var(--ink);margin-left:2px}
+.asum .sbar2{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--sink);box-shadow:var(--sh-sink)}
+.asum .sbar2 i{display:block;height:100%}
+.asum .slg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--sub)}
+.asum .slg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:0}
+.asum .slg b{color:var(--ink)}
+.asum .astats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:auto;padding-top:4px}
+.asum .astats>div{background:var(--sink);box-shadow:var(--sh-sink);border-radius:10px;padding:8px 10px;min-width:0}
+.asum .astats span{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.asum .astats b{display:block;font:800 18px var(--head);margin-top:2px;white-space:nowrap;letter-spacing:-.03em}
+.asum .astats b small{font:600 11px "Pretendard Variable",Pretendard,sans-serif;color:var(--sub);margin-left:2px}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--raise);color:var(--ink);font-weight:700;padding:12px 18px;border-radius:12px;font-size:14px;z-index:70;opacity:0;pointer-events:none;transition:.2s;box-shadow:var(--sh-pop);border:2px solid var(--navy)}
 #toast.on{opacity:1}
 @media (min-width:1024px){body.pc #toast{bottom:28px}}
@@ -1021,14 +1043,25 @@ function monthGridOld(base) {
   return `<div class="mgrid">${Array.from({length: 12}, (_, i) => { const r = base.filter(a => a.m === i + 1); return `<div class="mcell ${S.aptMonth === i + 1 ? 'on' : ''} ${r.length ? '' : 'zero'}" data-am="${i + 1}"><div class="m">${i + 1}월</div><div class="c">${r.length}</div><div class="h num">${r.length ? fmt(r.reduce((t, a) => t + a.hh, 0)) : '–'}</div></div>`; }).join('')}</div>`;
 }
 function aptSummary(rows) {
-  const tot = rows.reduce((t, a) => t + a.hh, 0);
-  const byType = ['분양', '임대', '조합'].map(t => { const r = rows.filter(a => a.type === t); return r.length ? `${t} ${r.length}` : ''; }).filter(Boolean).join(' · ');
-  const bySt = APT_ST.map(s => { const n = rows.filter(a => a._st === s).length; return n ? `${s} ${n}` : ''; }).filter(Boolean).join(' · ');
+  const tot = rows.reduce((t, a) => t + (a.hh || 0), 0);
   const g = agg(rows.flatMap(a => a._ev.filter(e => e._done)));
-  const byY = S.aptBasis === 'fair' ? [...new Set(rows.map(a => a.y))].sort().map(y => `${String(y).slice(2)}년 입주 ${rows.filter(a => a.y === y).length}`).join(' · ') : '';
-  return `<div class="kpi hero"><div class="l">${S.aptBasis === 'fair' ? `${S.aptYear}년 박람회 진행 단지` : `${S.aptYear}년 충청 입주${S.aptYear > TODAY.getFullYear() ? ' 예정' : ''} 단지`}${S.aptSido !== '전체' ? ' · ' + esc(sidoS(S.aptSido)) : ''}${S.aptMonth ? ' · ' + S.aptMonth + '월' + (S.aptBasis === 'fair' ? ' 박람회' : ' 입주') : ''}</div>
-      <div class="v num">${rows.length}<small>개 단지</small> <span style="font-size:18px;margin-left:6px">${fmt(tot)}<small>세대</small></span></div>
-      <div class="s">${byY ? byY + ' | ' : ''}${byType}${bySt ? ' | ' + bySt : ''}${g.amt ? ` | 박람회 판매 ${fmt(g.amt)} 백만원 · 객단가 ${fmt(g.unit, 1)}` : ''}</div></div>`;
+  const title = S.aptBasis === 'fair' ? `${S.aptYear}년 박람회 진행 단지` : `${S.aptYear}년 충청 입주${S.aptYear > TODAY.getFullYear() ? ' 예정' : ''} 단지`;
+  const sub = [S.aptSido !== '전체' ? sidoS(S.aptSido) : '', S.aptMonth ? S.aptMonth + '월' + (S.aptBasis === 'fair' ? ' 박람회' : ' 입주') : ''].filter(Boolean).join(' · ');
+  const types = ['분양', '임대', '조합'].map(t => [t, rows.filter(a => a.type === t).length]).filter(x => x[1]);
+  const ST_C = { '미착수': '#cbc2b0', '협의중': '#a98a55', '박람회확정': '#e08a3e', '진행완료': '#20263a', '보류': '#c23a2b' };
+  const sts = APT_ST.map(x => [x, rows.filter(a => a._st === x).length]).filter(x => x[1]);
+  const byY = S.aptBasis === 'fair' ? [...new Set(rows.map(a => a.y))].sort().map(y => [String(y).slice(2) + '년 입주', rows.filter(a => a.y === y).length]) : [];
+  const n = rows.length || 1;
+  return `<div class="kpi hero asum">
+    <div class="l">${title}${sub ? ` <span class="asub">${esc(sub)}</span>` : ''}</div>
+    <div class="v num">${rows.length}<small>개 단지</small><span class="hh">${fmt(tot)}<small>세대</small></span></div>
+    ${byY.length > 1 ? `<div class="arow"><span class="ak">입주년도</span><span class="av">${byY.map(([k, v]) => `<span class="pill">${k} <b>${v}</b></span>`).join('')}</span></div>` : ''}
+    <div class="arow"><span class="ak">유형</span><span class="av">${types.map(([k, v]) => `<span class="pill">${k} <b>${v}</b></span>`).join('') || '–'}</span></div>
+    <div class="arow st"><span class="ak">진행 상태</span><span class="av col">
+      <span class="sbar2">${sts.map(([k, v]) => `<i style="width:${v / n * 100}%;background:${ST_C[k]}" title="${k} ${v}"></i>`).join('')}</span>
+      <span class="slg">${sts.map(([k, v]) => `<span><i style="background:${ST_C[k]}"></i>${k} <b>${v}</b></span>`).join('')}</span></span></div>
+    ${g.amt ? `<div class="astats"><div><span>박람회 판매</span><b class="num">${fmt(g.amt)}<small>백만원</small></b></div><div><span>객단가</span><b class="num">${fmt(g.unit, 1)}<small>백만원</small></b></div><div><span>판매건수</span><b class="num">${fmt(g.cnt)}<small>건</small></b></div></div>` : ''}
+  </div>`;
 }
 function vApt() {
   const base = aptBase(), rows = base.filter(a => !S.aptMonth || inMonth(a, S.aptMonth));
