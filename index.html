@@ -472,6 +472,15 @@ body.locked #inst,body.pc #inst{bottom:24px}
 .asum .astats span{display:block;font-size:12px;color:var(--mute);font-weight:600}
 .asum .astats b{display:block;font:800 18px var(--head);margin-top:2px;white-space:nowrap;letter-spacing:-.03em}
 .asum .astats b small{font:600 11px "Pretendard Variable",Pretendard,sans-serif;color:var(--sub);margin-left:2px}
+.shopsum th.gh{min-width:240px;background:#e9dfcc}
+.shopsum td.gc{min-width:240px;border-left:1px solid #e3dccd}
+.shopsum .gw{display:flex;align-items:center;gap:10px}
+.shopsum .gb{flex:1;height:10px;border-radius:99px;background:var(--sink);overflow:hidden}
+.shopsum .gb i{display:block;height:100%;background:var(--amber);border-radius:99px}
+.shopsum .gb i.d{background:var(--brown)}
+.shopsum .gv{flex:0 0 52px;text-align:right;font:800 14px var(--head);color:var(--ink)}
+.shopsum th.on{box-shadow:inset 0 -3px 0 var(--amber)}
+@media (max-width:699px){.shopsum th.gh,.shopsum td.gc{min-width:180px}}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--raise);color:var(--ink);font-weight:700;padding:12px 18px;border-radius:12px;font-size:14px;z-index:70;opacity:0;pointer-events:none;transition:.2s;box-shadow:var(--sh-pop);border:2px solid var(--navy)}
 #toast.on{opacity:1}
 @media (min-width:1024px){body.pc #toast{bottom:28px}}
@@ -876,14 +885,16 @@ function vHome() {
     const list = Object.values(agg2); if (!list.length) return '';
     list.forEach(x => { x.u = x.c ? x.a / x.c : null; x.p = ta ? x.a / ta * 100 : null; });
     const k = S.shopSort; list.sort((a, b) => k === 's' ? a.s.localeCompare(b.s, 'ko') : (b[k] ?? -1) - (a[k] ?? -1));
-    const mxA = Math.max(1, ...list.map(x => x.a)), mxU = Math.max(1, ...list.map(x => x.u || 0));
+    const gk = k === 's' ? 'a' : k, gmx = Math.max(0, ...list.map(x => x[gk] || 0));
+    const GL = { a: ['판매금액', '백만'], u: ['객단가', '백만'], c: ['판매건수', '건'], n: ['박람회', '회'], p: ['비중', '%'], sc: ['구독건수', '건'], sa: ['구독금액', '백만'] }[gk];
+    const gfmt = (v) => v == null || v === 0 && (gk === 'sc' || gk === 'sa') ? '–' : gk === 'u' || gk === 'p' ? fmt(v, 1) + (gk === 'p' ? '%' : '') : fmt(v);
     const nEv = DB.events.filter(e => e.y === S.year && e.shops).length;
     const th = (key, label, unit, cls = '') => `<th class="sortable ${cls} ${k === key ? 'on' : ''}" data-ss="${key}">${label}${k === key ? ' <span class="arr">▼</span>' : ''}${unit ? `<small class="u">${unit}</small>` : ''}</th>`;
     const rows = list.map((x, i) => `<tr><td class="l"><span class="rk">${i + 1}</span><b>${esc(x.s)}</b>${DEPTS.test(x.s) ? ' <span class="tag t-warn">백화점</span>' : ''}</td><td>${fmt(x.n)}</td><td>${fmt(x.c)}</td>
-      <td class="barc"><span class="ib"><i class="${DEPTS.test(x.s) ? 'd' : ''}" style="width:${x.a / mxA * 100}%"></i></span><b>${fmt(x.a)}</b></td>
+      <td><b>${fmt(x.a)}</b></td>
       <td>${x.sc ? fmt(x.sc) : ''}</td><td>${x.sa ? fmt(x.sa) : ''}</td>
-      <td class="barc"><span class="ib u"><i style="width:${(x.u || 0) / mxU * 100}%"></i></span>${fmt(x.u, 1)}</td><td>${x.p != null ? fmt(x.p, 1) + '%' : ''}</td></tr>`).join('');
-    return `<h2 class="sec">매장별 실적 (${S.year}년) <small>박람회 ${nEv}건 기준 · 항목 제목을 누르면 큰 순서로 정렬</small></h2><div class="tblwrap shopsum" style="max-height:${pc ? '560px' : 'none'}"><table class="tbl num"><thead><tr>${th('s', '매장', '', 'l')}${th('n', '박람회', '회')}${th('c', '판매건수', '구독 포함')}${th('a', '판매금액', '백만 · 구독 포함', 'wide')}${th('sc', '구독건수', '')}${th('sa', '구독금액', '백만')}${th('u', '객단가', '백만', 'wide')}${th('p', '비중', '%')}</tr></thead><tbody>${rows}</tbody></table></div>`; })();
+      <td>${fmt(x.u, 1)}</td><td>${x.p != null ? fmt(x.p, 1) + '%' : ''}</td><td class="gc"><span class="gw"><span class="gb"><i class="${gk === 'a' && DEPTS.test(x.s) ? 'd' : ''}" style="width:${gmx ? (x[gk] || 0) / gmx * 100 : 0}%"></i></span><b class="gv num">${gfmt(x[gk])}</b></span></td></tr>`).join('');
+    return `<h2 class="sec">매장별 실적 (${S.year}년) <small>박람회 ${nEv}건 기준 · 항목 제목을 누르면 큰 순서로 정렬</small></h2><div class="tblwrap shopsum" style="max-height:${pc ? '560px' : 'none'}"><table class="tbl num"><thead><tr>${th('s', '매장', '', 'l')}${th('n', '박람회', '회')}${th('c', '판매건수', '구독 포함')}${th('a', '판매금액', '백만 · 구독 포함', 'wide')}${th('sc', '구독건수', '')}${th('sa', '구독금액', '백만')}${th('u', '객단가', '백만', 'wide')}${th('p', '비중', '%')}<th class="l gh">그래프 · ${GL[0]}<small class="u">정렬 항목 기준 · ${GL[1]}</small></th></tr></thead><tbody>${rows}</tbody></table></div>`; })();
   const charts = [yBars('입주 세대수', '세대 · 입주년도', st3, 'ha', 0, col3), yBars('입주 단지 수', '개 · 입주년도', st3, 'na', 0, col3), yBars('박람회 횟수', '회', st3, 'n', 0, col3),
     yBars('판매금액', '백만원', st3, 'amt', 0, col3), yBars('객단가', '백만원', st3, 'unit', 1, col3), yBars('DVM', '백만원', st3, 'dvm', 0, col3)].join('');
   const yrBtn = `<button class="btn yrbtn" id="yrBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18" height="18"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>연도별 요약</button>`;
