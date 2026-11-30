@@ -637,7 +637,7 @@ function renderTabs() {
         ${saveStatHtml()}
         <div style="display:flex;gap:6px;margin-top:10px"><button class="btn sm" id="lockBtn">잠금</button></div>
       </div>` : '');
-  $$('#tabs button[data-t]').forEach(b => b.onclick = () => { S.tab = b.dataset.t; render(); scrollTo(0, 0); });
+  $$('#tabs button[data-t]').forEach(b => b.onclick = () => { S.tab = b.dataset.t; $('#view').style.minHeight = ''; render(); scrollTo(0, 0); });
   const sw = $('#editSw'); if (sw) sw.onclick = () => { S.edit = !S.edit; render(); };
   const sg = $('#saveGh'); if (sg) sg.onclick = saveGitHub;
   const sf = $('#saveFile'); if (sf) sf.onclick = saveFile;
@@ -683,7 +683,15 @@ function liveRender(input) {
   bind(v);
 }
 function bind(v) {
-  $$('[data-year]', v).forEach(b => b.onclick = () => { S.year = b.dataset.year === 'all' ? 'all' : +b.dataset.year; render(); });
+  $$('[data-year]', v).forEach(b => b.onclick = () => {
+    // 누른 버튼이 화면에서 같은 자리에 머물도록 스크롤 유지
+    const anchor = b.closest('.ysec, .pagehead, .chips') || b, sel = anchor.classList.contains('ysec') ? '.ysec' : null;
+    const before = anchor.getBoundingClientRect().top, y0 = scrollY;
+    const vw = $('#view'); vw.style.minHeight = vw.offsetHeight + 'px';   // 내용이 짧아져도 스크롤이 밀려 올라가지 않게
+    S.year = b.dataset.year === 'all' ? 'all' : +b.dataset.year; render();
+    const na = sel ? $(sel) : null;
+    scrollTo({ top: na ? scrollY + na.getBoundingClientRect().top - before : y0, behavior: 'instant' });
+  });
   $$('[data-ay]', v).forEach(b => b.onclick = () => { S.aptYear = +b.dataset.ay; S.aptMonth = 0; render(); });
   $$('[data-ev]', v).forEach(b => b.onclick = () => openEvent(b.dataset.ev));
   $$('[data-apt]', v).forEach(b => b.onclick = () => openApt(b.dataset.apt));
