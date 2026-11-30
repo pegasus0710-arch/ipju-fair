@@ -319,6 +319,34 @@ body.locked #inst,body.pc #inst{bottom:24px}
 #ios h3{margin:0 0 12px;font:800 20px var(--head)}
 #ios ol{margin:0;padding-left:22px;line-height:1.9;font-size:15px}
 #ios .ic{display:inline-block;vertical-align:-4px;width:20px;height:20px;color:var(--navy)}
+/* 매장별·사원별 입력표 */
+.shed{overflow-x:auto;border-radius:10px;background:var(--paper);box-shadow:var(--sh-paper)}
+.shed .tbl th{position:static}
+.shed .tbl td{padding:4px 4px;background:var(--paper)}
+.shed .tbl td input{width:100%;min-width:64px;height:36px;border:2px solid transparent;border-radius:8px;background:var(--sink);box-shadow:inset 1px 1px 3px rgba(160,140,108,.4);padding:0 8px;font-size:14px;text-align:right;outline:none}
+.shed .tbl td.l input{text-align:left;min-width:110px}
+.shed .tbl td input:focus{border-color:var(--navy)}
+.shed tfoot td{border-top:1.5px solid var(--ink);padding:9px 8px!important;background:#f3eee5!important}
+.shdel{border:0;background:none;color:var(--mute);cursor:pointer;width:30px;height:30px;border-radius:8px}
+.shdel:hover{color:var(--red);background:var(--sink)}
+.shbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.shbar .hint{flex:1;min-width:220px}
+.shnew{height:40px;border:2px solid transparent;border-radius:10px;background:var(--sink);box-shadow:var(--sh-sink);padding:0 12px;font-size:14px;min-width:260px;outline:none}
+.shnew:focus{border-color:var(--navy)}
+.shed tr.shhead td{background:#f3eee5;border-top:1.5px solid var(--line);padding:8px 8px!important}
+.shed tr.shhead .hint{font-weight:400}
+.shed tr.shhead td input{font-weight:700}
+.shed tr.shhead.man td input{border-color:#d9b9a8}
+.shed .hn{margin-top:2px}
+.shed .mism{font-size:12.5px;color:var(--red);font-weight:700}
+.shed tr.srow td{background:#fbf8f2}
+.shed tr.srow td.l input{margin-left:14px;width:calc(100% - 14px)}
+.shed tr.saddrow td{padding:2px 4px 8px!important}
+.shadd{border:0;background:none;color:var(--navy);font-weight:700;font-size:13px;cursor:pointer;padding:4px 6px;border-radius:6px}
+.shadd:hover{background:var(--sink)}
+.tbl tr.srow td{background:#fbf8f2;font-size:13px;color:var(--sub)}
+.tbl tr.srow .who{padding-left:16px;position:relative}
+.tbl tr.srow .who:before{content:"";position:absolute;left:4px;top:50%;width:7px;border-top:1.5px solid var(--crop)}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--raise);color:var(--ink);font-weight:700;padding:12px 18px;border-radius:12px;font-size:14px;z-index:70;opacity:0;pointer-events:none;transition:.2s;box-shadow:var(--sh-pop);border:2px solid var(--navy)}
 #toast.on{opacity:1}
 @media (min-width:1024px){body.pc #toast{bottom:28px}}
@@ -485,9 +513,20 @@ function agg(rows) {
 const rateCls = (r) => r == null ? 'n' : r >= 100 ? 'g' : r >= 60 ? 'w' : 'b';
 const rateColor = (r) => r == null ? '#cbc2b0' : r >= 100 ? 'var(--navy)' : r >= 60 ? '#a98a55' : 'var(--red)';
 const DEPTS = /현대|갤러리아|신세계|롯데/;
-function shopRows(list, total) {
+function shopGroup(list) {
+  const g = {};
+  list.forEach(x => {
+    if (x.staff) { g[x.s] = { s: x.s, ...pick(x), staff: x.staff.map(r => ({ ...r, s: x.s })), man: x.man }; return; }
+    const r = g[x.s] = g[x.s] || { s: x.s, c: null, a: null, sc: null, sa: null, staff: [] };
+    for (const k of SK) if (x[k] != null) r[k] = (r[k] || 0) + x[k];
+    if (x.p) r.staff.push(x); });
+  return Object.values(g);
+}
+const SHOP_HEAD = (first) => `<thead><tr><th class="l">매장 / 사원</th>${first}<th>판매건수<small class="u">구독 포함</small></th><th>판매금액<small class="u">백만 · 구독 포함</small></th><th>구독건수</th><th>구독금액<small class="u">백만</small></th><th>객단가<small class="u">백만</small></th><th>비중</th><th class="bcol"></th></tr></thead>`;
+function shopRows(list, total, withStaff) {
   const max = Math.max(1, ...list.map(x => x.a || 0));
-  return list.map(x => `<tr><td class="l"><b>${esc(x.s)}</b>${DEPTS.test(x.s) ? ' <span class="tag t-warn">백화점</span>' : ''}</td><td>${x.n != null ? fmt(x.n) : ''}</td><td>${fmt(x.c)}</td><td><b>${fmt(x.a)}</b></td><td>${x.c && x.a ? fmt(x.a / x.c, 1) : '–'}</td><td>${total && x.a ? fmt(x.a / total * 100) + '%' : ''}</td><td class="bcol"><div class="sbar"><i class="${DEPTS.test(x.s) ? 'd' : ''}" style="width:${(x.a || 0) / max * 100}%"></i></div></td></tr>`).join('');
+  const row = (x, sub) => `<tr class="${sub ? 'srow' : ''}"><td class="l">${sub ? `<span class="who">${esc(x.p)}</span>` : `<b>${esc(x.s)}</b>${DEPTS.test(x.s) ? ' <span class="tag t-warn">백화점</span>' : ''}${x.man ? ' <span class="tag t-red" title="직원 합계와 다르게 수동 입력">수동</span>' : ''}`}</td><td>${!sub && x.n != null ? fmt(x.n) : ''}</td><td>${fmt(x.c)}</td><td>${sub ? fmt(x.a) : `<b>${fmt(x.a)}</b>`}</td><td>${x.sc ? fmt(x.sc) : (x.sc === 0 ? '0' : '')}</td><td>${x.sa ? fmt(x.sa) : (x.sa === 0 ? '0' : '')}</td><td>${x.c && x.a ? fmt(x.a / x.c, 1) : '–'}</td><td>${!sub && total && x.a ? fmt(x.a / total * 100) + '%' : ''}</td><td class="bcol">${sub ? '' : `<div class="sbar"><i class="${DEPTS.test(x.s) ? 'd' : ''}" style="width:${(x.a || 0) / max * 100}%"></i></div>`}</td></tr>`;
+  return list.map(x => row(x, false) + (withStaff && x.staff ? x.staff.slice().sort((p, q) => (q.a || 0) - (p.a || 0)).map(st => row(st, true)).join('') : '')).join('');
 }
 const years = () => [...new Set(DB.events.map(e => e.y))].sort();
 const sidoS = (s) => ({'대전광역시': '대전', '충청북도': '충북', '충청남도': '충남', '세종특별자치시': '세종'})[s] || s;
@@ -631,10 +670,10 @@ function vHome() {
     <div>${hostRows ? `<h2 class="sec">주관사별 성과 (${S.year}년) <small>세대당 = 판매 ÷ 세대 (만원)</small></h2>
       <div class="card scrollx" style="padding:4px 6px"><table class="tbl num"><thead><tr><th class="l">주관사</th><th>건수</th><th>세대</th><th>판매<small class="u">백만</small></th><th>달성률</th><th>세대당</th></tr></thead><tbody>${hostRows}</tbody></table></div>` : ''}</div>
   </div>
-  ${(() => { const agg2 = {}; let ta = 0; DB.events.filter(e => e.y === S.year && e.shops).forEach(e => e.shops.forEach(x => { const r = agg2[x.s] = agg2[x.s] || { s: x.s, n: 0, c: 0, a: 0 }; r.n++; r.c += x.c || 0; r.a += x.a || 0; ta += x.a || 0; }));
+  ${(() => { const agg2 = {}; let ta = 0; DB.events.filter(e => e.y === S.year && e.shops).forEach(e => shopGroup(e.shops).forEach(x => { const r = agg2[x.s] = agg2[x.s] || { s: x.s, n: 0, c: 0, a: 0, sc: 0, sa: 0 }; r.n++; r.c += x.c || 0; r.a += x.a || 0; r.sc += x.sc || 0; r.sa += x.sa || 0; ta += x.a || 0; }));
     const list = Object.values(agg2).sort((a, b) => b.a - a.a); if (!list.length) return '';
     const nEv = DB.events.filter(e => e.y === S.year && e.shops).length;
-    return `<h2 class="sec">매장별 실적 (${S.year}년) <small>지점별실적 시트 · 박람회 ${nEv}건 기준</small></h2><div class="tblwrap" style="max-height:${document.body.classList.contains('pc') ? '520px' : 'none'}"><table class="tbl num"><thead><tr><th class="l">매장</th><th>박람회</th><th>건수</th><th>금액<small class="u">백만</small></th><th>객단가<small class="u">백만</small></th><th>비중</th><th class="bcol"></th></tr></thead><tbody>${shopRows(list, ta)}</tbody></table></div>`; })()}
+    return `<h2 class="sec">매장별 실적 (${S.year}년) <small>지점별실적 시트 · 박람회 ${nEv}건 기준</small></h2><div class="tblwrap" style="max-height:${document.body.classList.contains('pc') ? '520px' : 'none'}"><table class="tbl num">${SHOP_HEAD('<th>박람회</th>')}<tbody>${shopRows(list, ta)}</tbody></table></div>`; })()}
   <div class="foot">· 합계는 각 박람회 행을 더해 계산합니다. 원본 시트의 월 합계 셀과 일부 다를 수 있습니다(예: 24년 2월 DVM, 25년 마감건수).<br>· 달성률 = 판매금액 ÷ 목표 (목표가 있는 박람회만).</div>`;
 }
 
@@ -794,6 +833,89 @@ function storesHtml(s) {
   if (!s || (!s.type && !(s.dp || []).length && !(s.dept || []).length)) return '–';
   return `<div class="stores">${s.type ? `<span style="background:var(--navy);color:#fff;box-shadow:none">${esc(s.type)}</span>` : ''}${(s.dp || []).map(x => `<span>${esc(x)}</span>`).join('')}${(s.dept || []).map(x => `<span class="d">${esc(x)}</span>`).join('')}</div>`;
 }
+// 매장별·사원별 입력: 참여 매장마다 묶음 · 매장 칸 직접 입력 가능 · 사원이 있으면 매장 = 사원 합계(수동 수정 가능)
+let SHED = [];   // [{s, t:{c,a,sc,sa}, man, rows:[{p,c,a,sc,sa}], extra}]
+const SK = ['c', 'a', 'sc', 'sa'];
+const pick = (x) => { const t = {}; SK.forEach(k => t[k] = x?.[k] ?? null); return t; };
+function shedSum(rows) { const t = {}; SK.forEach(k => { const v = rows.filter(r => r[k] != null && r[k] !== ''); t[k] = v.length ? v.reduce((a, r) => a + Number(r[k]), 0) : null; }); return t; }
+const hasVal = (r) => SK.some(k => r[k] != null);
+const sameT = (a, b) => SK.every(k => (a[k] ?? null) === (b[k] ?? null));
+function shedFromEvent(e) {
+  const order = [...(e.stores?.dp || []), ...(e.stores?.dept || [])];
+  const g = new Map(order.map(n => [n, { s: n, t: pick(), man: false, rows: [] }]));
+  (e.shops || []).forEach(x => { const o = g.get(x.s) || { s: x.s, t: pick(), man: false, rows: [], extra: !order.includes(x.s) }; g.set(x.s, o);
+    if (x.staff) { o.t = pick(x); o.rows = x.staff.map(r => ({ p: r.p || '', ...pick(r) })); o.man = !!x.man; }
+    else if (x.p) { o.rows.push({ p: x.p, ...pick(x) }); o.t = shedSum(o.rows); }
+    else { o.t = pick(x); } });
+  SHED = [...g.values()];
+}
+function shopEditor(e) {
+  shedFromEvent(e);
+  return `<div class="shed" id="shed"></div>
+  <div class="shbar"><input id="shNew" class="shnew" placeholder="참여 매장 외 매장 추가 (이름 입력 후 Enter)"><span class="hint">위 「참여 매장」에 넣은 매장이 자동으로 생깁니다. 직원이 없으면 매장 줄에 바로 입력하고, 직원을 넣으면 매장 숫자는 직원 합계로 채워집니다(매장 숫자를 직접 고치면 수동 값 유지).</span></div>`;
+}
+function shedPull() {
+  $$('#shed tr[data-g]').forEach(tr => { const g = SHED[+tr.dataset.g]; if (!g) return;
+    const tgt = tr.dataset.r === 'h' ? g.t : g.rows[+tr.dataset.r]; if (!tgt) return;
+    $$('input', tr).forEach(i => { const k = i.dataset.k; tgt[k] = k === 'p' ? i.value.trim() : numOrNull(i.value); }); });
+}
+function shedHeadNote(g) {
+  if (!g.rows.some(hasVal)) return '';
+  const sm = shedSum(g.rows);
+  if (!g.man || sameT(sm, g.t)) return `<span class="hint">직원 ${g.rows.filter(r => r.p || hasVal(r)).length}명 합계</span>`;
+  return `<span class="mism">수동 · 직원 합계 ${fmt(sm.c)}건 / ${fmt(sm.a)}</span> <button type="button" class="shadd" data-resum="${SHED.indexOf(g)}">직원 합계로</button>`;
+}
+function shedDraw() {
+  const box = $('#shed'); if (!box) return;
+  const inp = (k, v, ph = '') => `<input data-k="${k}" inputmode="decimal" value="${v ?? ''}" placeholder="${ph}">`;
+  const tot = shedSum(SHED.map(g => g.t));
+  box.innerHTML = `<table class="tbl num"><thead><tr><th class="l">매장 / 직원</th><th>판매건수<small class="u">구독 포함</small></th><th>판매금액<small class="u">백만 · 구독 포함</small></th><th>구독건수</th><th>구독금액<small class="u">백만</small></th><th></th></tr></thead>`
+    + (SHED.length ? SHED.map((g, gi) => `<tbody class="shg"><tr class="shhead${g.man ? ' man' : ''}" data-g="${gi}" data-r="h"><td class="l"><b>${esc(g.s)}</b>${DEPTS.test(g.s) ? ' <span class="tag t-warn">백화점</span>' : ''}<div class="hn">${shedHeadNote(g)}</div></td>${SK.map(k => `<td>${inp(k, g.t[k])}</td>`).join('')}<td><button type="button" class="shdel" data-delg="${gi}" title="매장 삭제">✕</button></td></tr>`
+        + g.rows.map((r, ri) => `<tr class="srow" data-g="${gi}" data-r="${ri}"><td class="l"><input data-k="p" value="${esc(r.p || '')}" placeholder="직원 이름"></td>${SK.map(k => `<td>${inp(k, r[k])}</td>`).join('')}<td><button type="button" class="shdel" data-delr="${gi}:${ri}" title="직원 줄 삭제">−</button></td></tr>`).join('')
+        + `<tr class="saddrow"><td class="l" colspan="6"><button type="button" class="shadd" data-addr="${gi}">+ 직원 추가</button></td></tr></tbody>`).join('')
+      : '<tbody><tr><td class="l empty" colspan="6">위 「참여 매장」에 DP·백화점을 넣으면 여기에 매장이 생깁니다</td></tr></tbody>')
+    + `<tfoot><tr><td class="l"><b>전체 합계</b> <span class="hint">${SHED.length}개 매장</span></td>${SK.map(k => `<td><b data-tot="${k}">${fmt(tot[k])}</b></td>`).join('')}<td></td></tr></tfoot></table>`;
+  const refreshTot = () => { const tt = shedSum(SHED.map(g => g.t)); SK.forEach(k => $(`[data-tot="${k}"]`, box).textContent = fmt(tt[k])); };
+  box.oninput = (ev) => { const tr = ev.target.closest('tr'); if (!tr || tr.dataset.g == null) return; shedPull(); const gi = +tr.dataset.g, g = SHED[gi];
+    const head = $(`tr.shhead[data-g="${gi}"]`, box);
+    if (tr.dataset.r === 'h') { if (g.rows.some(hasVal)) { g.man = true; head.classList.add('man'); } }
+    else if (!g.man) { g.t = shedSum(g.rows); SK.forEach(k => { const i = $(`[data-k="${k}"]`, head); if (document.activeElement !== i) i.value = g.t[k] ?? ''; }); }
+    $('.hn', head).innerHTML = shedHeadNote(g); bindResum(); refreshTot(); };
+  box.onkeydown = (ev) => { if (ev.key !== 'Enter' || !ev.target.dataset.k) return; ev.preventDefault(); const tr = ev.target.closest('tr'), gi = +tr.dataset.g, k = ev.target.dataset.k; shedPull();
+    const ri = tr.dataset.r === 'h' ? -1 : +tr.dataset.r; if (ri === SHED[gi].rows.length - 1 || (ri === -1 && !SHED[gi].rows.length)) SHED[gi].rows.push({ p: '' });
+    shedDraw(); const nx = $(`#shed tr[data-g="${gi}"][data-r="${ri + 1}"] [data-k="${k}"]`); if (nx) nx.focus(); };
+  const bindResum = () => $$('[data-resum]', box).forEach(b => b.onclick = () => { shedPull(); const g = SHED[+b.dataset.resum]; g.man = false; g.t = shedSum(g.rows); shedDraw(); });
+  bindResum();
+  $$('[data-addr]', box).forEach(b => b.onclick = () => { shedPull(); const gi = +b.dataset.addr; SHED[gi].rows.push({ p: '' }); shedDraw(); $(`#shed tr[data-g="${gi}"][data-r="${SHED[gi].rows.length - 1}"] [data-k=p]`).focus(); });
+  $$('[data-delr]', box).forEach(b => b.onclick = () => { shedPull(); const [gi, ri] = b.dataset.delr.split(':').map(Number); const g = SHED[gi]; g.rows.splice(ri, 1); if (!g.man && g.rows.some(hasVal)) g.t = shedSum(g.rows); if (!g.rows.length) g.man = false; shedDraw(); });
+  $$('[data-delg]', box).forEach(b => b.onclick = () => { shedPull(); const g = SHED[+b.dataset.delg]; if ((hasVal(g.t) || g.rows.some(hasVal)) && !confirm(`${g.s} 실적을 지울까요?`)) return; SHED.splice(+b.dataset.delg, 1); shedDraw(); });
+}
+function shedSyncStores() {
+  shedPull();
+  const names = [...listOf($('#ef [name=stDp]').value), ...listOf($('#ef [name=stDept]').value)];
+  const filled = (g) => hasVal(g.t) || g.rows.some(r => r.p || hasVal(r));
+  const keep = SHED.filter(g => names.includes(g.s) || filled(g) || g.extra);
+  names.forEach(n => { if (!keep.find(g => g.s === n)) keep.push({ s: n, t: pick(), man: false, rows: [] }); });
+  const order = (g) => { const i = names.indexOf(g.s); return i < 0 ? 999 : i; };
+  const next = keep.sort((a, b) => order(a) - order(b));
+  const changed = next.length !== SHED.length || next.some((g, i) => g !== SHED[i]);
+  SHED = next; if (changed) shedDraw();
+}
+function readShopEditor() {
+  shedPull();
+  return SHED.filter(g => hasVal(g.t) || g.rows.some(r => r.p || hasVal(r))).map(g => {
+    const o = { s: g.s, c: g.t.c, a: g.t.a }; if (g.t.sc != null) o.sc = g.t.sc; if (g.t.sa != null) o.sa = g.t.sa;
+    const staff = g.rows.filter(r => r.p || hasVal(r)).map(r => { const x = { p: r.p || '', c: r.c, a: r.a }; if (r.sc != null) x.sc = r.sc; if (r.sa != null) x.sa = r.sa; return x; });
+    if (staff.length) { o.staff = staff; if (g.man && !sameT(shedSum(g.rows), g.t)) o.man = 1; }
+    return o; });
+}
+function bindShopEditor() {
+  if (!$('#shed')) return;
+  shedDraw();
+  ['stDp', 'stDept'].forEach(n => { const i = $(`#ef [name=${n}]`); i.addEventListener('change', shedSyncStores); });
+  $('#shNew').onkeydown = (ev) => { if (ev.key !== 'Enter') return; ev.preventDefault(); const n = ev.target.value.trim(); if (!n) return; shedPull();
+    if (!SHED.find(g => g.s === n)) SHED.push({ s: n, rows: [{ p: '' }], extra: 1 }); ev.target.value = ''; shedDraw(); };
+}
 const F = (k, label, v, o = {}) => {
   const w = o.w ? ` w${o.w}` : '';
   if (o.sel) return `<div class="f${w}"><label>${label}</label><select name="${k}">${o.sel.map(x => { const [val, lab] = Array.isArray(x) ? x : [x, x]; return `<option value="${esc(val)}" ${String(v ?? '') === String(val) ? 'selected' : ''}>${esc(lab)}</option>`; }).join('')}</select></div>`;
@@ -822,8 +944,8 @@ function openEvent(id) {
   openSheet(`<h3>${esc(e.name)}</h3><div>${evTags(e)}</div>
     <div class="kv">${kv.map(([k, v]) => `<div>${k}</div><div class="num">${v}</div>`).join('')}</div>
     ${e.note ? `<div class="note">${esc(e.note)}</div>` : ''}
-    ${e.shops && e.shops.length ? (() => { const sorted = e.shops.slice().sort((a, b) => (b.a || 0) - (a.a || 0)); const tc = sorted.reduce((t, x) => t + (x.c || 0), 0), ta = sorted.reduce((t, x) => t + (x.a || 0), 0);
-      return `<h2 class="sec">매장별 실적 <small>${sorted.length}개 매장 · ${fmt(tc)}건 · ${fmt(ta)} 백만원</small></h2><div class="tblwrap" style="max-height:none"><table class="tbl num"><thead><tr><th class="l">매장</th><th></th><th>건수</th><th>금액<small class="u">백만</small></th><th>객단가<small class="u">백만</small></th><th>비중</th><th class="bcol"></th></tr></thead><tbody>${shopRows(sorted, ta)}</tbody></table></div>${e.shopNote ? `<div class="note">${esc(e.shopNote)}</div>` : ''}`; })() : (e._done && e.y >= 2026 ? '<div class="note">매장별 실적이 아직 없습니다. PC 편집 모드에서 입력할 수 있습니다.</div>' : '')}
+    ${e.shops && e.shops.length ? (() => { const sorted = shopGroup(e.shops).sort((a, b) => (b.a || 0) - (a.a || 0)); const tc = sorted.reduce((t, x) => t + (x.c || 0), 0), ta = sorted.reduce((t, x) => t + (x.a || 0), 0), tsc = sorted.reduce((t, x) => t + (x.sc || 0), 0), tsa = sorted.reduce((t, x) => t + (x.sa || 0), 0);
+      return `<h2 class="sec">매장별 실적 <small>${sorted.length}개 매장 · ${fmt(tc)}건 · ${fmt(ta)} 백만원${tsc || tsa ? ` · 구독 ${fmt(tsc)}건 ${fmt(tsa)}` : ''}</small></h2><div class="tblwrap" style="max-height:none"><table class="tbl num">${SHOP_HEAD('<th></th>')}<tbody>${shopRows(sorted, ta, true)}</tbody></table></div>${e.shopNote ? `<div class="note">${esc(e.shopNote)}</div>` : ''}`; })() : (e._done && e.y >= 2026 ? '<div class="note">매장별 실적이 아직 없습니다. PC 편집 모드에서 입력할 수 있습니다.</div>' : '')}
     ${apt ? `<h2 class="sec">입주단지 연결</h2>${aptCard(apt)}` : ''}`);
 }
 function editEvent(e, isNew) {
@@ -843,11 +965,12 @@ function editEvent(e, isNew) {
     ${F('closeAmt', '실판매 마감 실적 (부가세포함)', e.closeAmt, {num: 1})}${F('dvmCnt', 'DVM 건수', e.dvmCnt, {num: 1})}${F('dvmAmt', 'DVM 실적', e.dvmAmt, {num: 1})}
     <div class="grp">참여 매장</div>
     ${F('stType', '상권구분', st.type || '', {w: 1, sel: ['', '당사', 'SDP']})}${F('stDp', 'DP (쉼표로 구분)', (st.dp || []).join(', '), {w: 3})}${F('stDept', '백화점 (쉼표)', (st.dept || []).join(', '))}
-    <div class="grp">매장별 실적 <span style="font:400 12.5px var(--mono);color:var(--mute)">한 줄에 「매장 건수 금액」 · 예: 청주 13 146</span></div>
-    ${F('shops', '매장별 (지점별실적 시트)', (e.shops || []).map(x => `${x.s} ${x.c ?? ''} ${x.a ?? ''}`.trim()).join('\n'), {w: 6, area: 1})}
+    <div class="grp">매장별 · 사원별 실적 <span style="font:400 12.5px var(--mono);color:var(--mute)">판매건수·금액에는 구독이 포함됩니다 · 금액 백만원</span></div>
+    <div class="f w6">${shopEditor(e)}</div>
     ${F('note', '메모', e.note, {w: 6, area: 1})}
   </form>
   <div class="formbar">${isNew ? '<span></span>' : '<button class="btn danger" id="delEv">삭제</button>'}<div style="display:flex;gap:8px"><button class="btn" id="cancel">취소</button><button class="btn pri" id="apply">적용</button></div></div>`);
+  bindShopEditor();
   $('#cancel').onclick = closeSheet;
   if (!isNew) $('#delEv').onclick = () => { if (!confirm('이 박람회를 삭제할까요?')) return; DB.events = DB.events.filter(x => x !== e); S.dirty.add(e.id); afterEdit('삭제했습니다'); };
   $('#apply').onclick = () => {
@@ -856,7 +979,9 @@ function editEvent(e, isNew) {
     const nums = ['y', 'm', 'days', 'cha', 'hh', 'target', 'amt', 'cnt', 'unit', 'pay', 'closeCnt', 'closeAmt', 'dvmCnt', 'dvmAmt'];
     for (const [k, v] of Object.entries(fd)) { if (k.startsWith('st') || k === 'shops') continue; const val = nums.includes(k) ? numOrNull(v) : (v.trim() || null); if (val == null) delete e[k]; else e[k] = val; }
     if (e.unit == null && e.amt != null && e.cnt) e.unit = Math.round(e.amt / e.cnt * 10) / 10;
-    const sh = String(fd.shops || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => { const m = l.match(/^(.*?)\s+([\d.,]+|-)?\s*([\d.,]+|-)?$/); return m ? { s: m[1].trim(), c: numOrNull(m[2]), a: numOrNull(m[3]) } : { s: l, c: null, a: null }; });
+    const sh = readShopEditor();
+    const bad = sh.find(x => x.sc != null && x.c != null && x.sc > x.c || x.sa != null && x.a != null && x.sa > x.a);
+    if (bad) return toast(`${bad.s}${bad.p ? ' ' + bad.p : ''}: 구독이 판매보다 큽니다 (판매에 구독 포함)`);
     if (sh.length) e.shops = sh; else delete e.shops;
     delete e.shops_; const s = { type: fd.stType || '', dp: listOf(fd.stDp), dept: listOf(fd.stDept) };
     if (s.type || s.dp.length || s.dept.length) e.stores = s; else delete e.stores;
