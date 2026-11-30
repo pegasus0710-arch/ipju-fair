@@ -412,6 +412,12 @@ body.locked #inst,body.pc #inst{bottom:24px}
 .mb .mm{font:400 11.5px var(--mono);color:var(--mute);white-space:nowrap}
 @media (max-width:1100px){.mb .hh .full{display:none}.mb .hh .sh{display:inline}}
 @media (max-width:699px){.mbars{height:150px;gap:2px;padding:6px 2px 2px}.mb .n{min-width:18px;height:18px;font-size:11px}.mb .hh{font-size:9.5px}.mb .mm{font-size:10px;letter-spacing:-.08em}.mb .bw{width:70%}}
+.twrap .tl{display:none}.twrap .tl.on{display:block}
+.twrap .tg{transition:opacity .15s}.twrap .tg.dim{opacity:.18}
+.twrap .tg.hi path{stroke-width:3.6px}
+.tcard .trow{cursor:pointer}
+.ttb tr.trow.on td{background:#f3eee5;font-weight:700}
+.legend .trow.on{color:var(--ink);font-weight:700}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--raise);color:var(--ink);font-weight:700;padding:12px 18px;border-radius:12px;font-size:14px;z-index:70;opacity:0;pointer-events:none;transition:.2s;box-shadow:var(--sh-pop);border:2px solid var(--navy)}
 #toast.on{opacity:1}
 @media (min-width:1024px){body.pc #toast{bottom:28px}}
@@ -732,16 +738,16 @@ function trendChart(stats, col, idp) {
   stats.forEach(x => { const pts = x.months.map((v, i) => v == null ? null : [X(i), Yp(v)]);
     let path = '', pen = false; pts.forEach(p => { if (!p) { pen = false; return; } path += (pen ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); pen = true; });
     const main = x === latest;
-    svg += `<path d="${path}" fill="none" stroke="${col[x.y]}" stroke-width="${main ? 3.2 : 2}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
-    pts.forEach((p) => { if (p) svg += `<circle cx="${p[0]}" cy="${p[1]}" r="${main ? 4 : 3}" fill="${col[x.y]}" vector-effect="non-scaling-stroke"/>`; }); });
+    svg += `<g class="tg" data-ty="${x.y}" data-main="${main ? 1 : 0}"><path d="${path}" fill="none" stroke="${col[x.y]}" stroke-width="${main ? 3.2 : 2}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+    pts.forEach((p) => { if (p) svg += `<circle cx="${p[0]}" cy="${p[1]}" r="${main ? 4 : 3}" fill="${col[x.y]}" vector-effect="non-scaling-stroke"/>`; }); svg += '</g>'; });
   svg += '</svg>';
-  const labels = latest ? latest.months.map((v, i) => v == null ? '' : `<span class="tl num" style="left:${X(i) / W * 100}%;top:${Yp(v) / H * 100}%;color:${col[latest.y]}">${fmt(v)}</span>`).join('') : '';
+  const labels = stats.map(x => x.months.map((v, i) => v == null ? '' : `<span class="tl num${x === latest ? ' on' : ''}" data-ty="${x.y}" style="left:${X(i) / W * 100}%;top:${Yp(v) / H * 100}%;color:${col[x.y]}">${fmt(v)}</span>`).join('')).join('');
   const cols = Array.from({ length: 12 }, (_, i) => { const tip = `<b>${i + 1}월 판매금액</b><br>` + stats.map(x => `${String(x.y).slice(2)}년 ${x.months[i] == null ? '–' : '<b>' + fmt(x.months[i]) + '</b> 백만원'}`).join('<br>');
     return `<div class="col" data-tip="${esc(tip)}"></div>`; }).join('');
   const months = Array.from({ length: 12 }, (_, i) => `<span style="left:${X(i) / W * 100}%">${i + 1}월</span>`).join('');
-  const table = `<div class="scrollx"><table class="tbl num ttb"><thead><tr><th class="l">연도</th>${Array.from({ length: 12 }, (_, i) => `<th>${i + 1}월</th>`).join('')}<th>합계</th></tr></thead><tbody>${[...stats].reverse().map(x => `<tr><td class="l"><i class="dot" style="background:${col[x.y]}"></i>${String(x.y).slice(2)}년</td>${x.months.map(v => `<td>${v == null ? '<span class="na">–</span>' : fmt(v)}</td>`).join('')}<td><b>${x.amt == null ? '–' : fmt(x.amt)}</b></td></tr>`).join('')}</tbody></table></div>`;
+  const table = `<div class="scrollx"><table class="tbl num ttb"><thead><tr><th class="l">연도</th>${Array.from({ length: 12 }, (_, i) => `<th>${i + 1}월</th>`).join('')}<th>합계</th></tr></thead><tbody>${[...stats].reverse().map(x => `<tr class="trow" data-ty="${x.y}"><td class="l"><i class="dot" style="background:${col[x.y]}"></i>${String(x.y).slice(2)}년</td>${x.months.map(v => `<td>${v == null ? '<span class="na">–</span>' : fmt(v)}</td>`).join('')}<td><b>${x.amt == null ? '–' : fmt(x.amt)}</b></td></tr>`).join('')}</tbody></table></div>`;
   return `<div class="card tcard" style="position:relative"><div class="twrap" id="${idp}">${svg}${labels}<div class="tcols">${cols}</div><div class="tmon">${months}</div></div><div id="ctip" class="ctip"></div>
-    <div class="legend">${stats.map(x => `<span><i style="background:${col[x.y]};height:4px"></i>${String(x.y).slice(2)}년${x.months.every(v => v == null) ? ' (입력 전)' : ''}</span>`).join('')}<span style="margin-left:auto">점 위 숫자 = ${latest ? String(latest.y).slice(2) + '년' : ''} · 월을 누르면 연도별 숫자</span></div>${table}</div>`;
+    <div class="legend">${stats.map(x => `<span class="trow" data-ty="${x.y}"><i style="background:${col[x.y]};height:4px"></i>${String(x.y).slice(2)}년${x.months.every(v => v == null) ? ' (입력 전)' : ''}</span>`).join('')}<span style="margin-left:auto">점 위 숫자 = ${latest ? String(latest.y).slice(2) + '년' : ''} · 아래 표의 연도에 마우스를 올리면 그 해 강조</span></div>${table}</div>`;
 }
 function openYearPopup() {
   const ys = allYears(), stats = ys.map(yearStat), col = colorsFor(ys), last = stats[stats.length - 1];
@@ -772,6 +778,15 @@ function bindTrend(wrap, tip) {
   const hide = () => { tip.classList.remove('on'); $$('.col.on', wrap).forEach(x => x.classList.remove('on')); };
   $$('.col', wrap).forEach(col => { col.onmouseenter = () => { if (!coarse()) show(col); }; col.onclick = (e) => { e.stopPropagation(); col.classList.contains('on') && tip.classList.contains('on') ? hide() : show(col); }; });
   wrap.onmouseleave = () => { if (!coarse()) hide(); };
+  const card = wrap.closest('.tcard');
+  const focusY = (y) => { const has = (el) => el.dataset.ty === String(y);
+    $$('.tg', wrap).forEach(g => g.classList.toggle('dim', y != null && !has(g)));
+    $$('.tg', wrap).forEach(g => g.classList.toggle('hi', y != null && has(g)));
+    $$('.tl', wrap).forEach(l => l.classList.toggle('on', y == null ? false : has(l)));
+    if (y == null) { const main = $('.tg[data-main="1"]', wrap); if (main) $$('.tl', wrap).forEach(l => l.classList.toggle('on', l.dataset.ty === main.dataset.ty)); }
+    $$('.trow', card).forEach(r => r.classList.toggle('on', y != null && has(r))); };
+  $$('.trow', card).forEach(r => { r.onmouseenter = () => focusY(r.dataset.ty); r.onmouseleave = () => focusY(null);
+    r.onclick = () => r.classList.contains('on') ? focusY(null) : focusY(r.dataset.ty); });
 }
 
 /* ---------- 요약 ---------- */
