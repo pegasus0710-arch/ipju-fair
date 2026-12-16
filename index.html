@@ -617,7 +617,42 @@ window.addEventListener('resize', applyMode); applyMode();
 function startDate(e) { const m = String(e.date || '').match(/^(\d+)\/(\d+)/); return m ? new Date(e.y, +m[1] - 1, +m[2]) : new Date(e.y, (e.m || 1) - 1, 1); }
 function endDate(e) { const m = String(e.date || '').match(/~\s*(?:(\d+)\/)?(\d+)\s*$/); const s = startDate(e); if (!m) return s; return new Date(e.y, m[1] ? +m[1] - 1 : s.getMonth(), +m[2]); }
 const norm = (s) => String(s || '').replace(/\(.*?\)|\s|[·,]/g, '').toLowerCase();
+// 입주단지 관리의 「박람회 일정」 → 박람회 목록에 자동 등록 (일정 페이지·요약에 표시)
+function parseFairDate(str, baseY) {
+  const t = String(str || '').trim(); if (!t) return null;
+  const m = t.match(/^(?:(\d{2,4})\s*[.\-/년]\s*)?(\d{1,2})\s*[./월\-]\s*(\d{1,2})\s*일?\s*(?:[~\-]\s*(?:(\d{1,2})\s*[./월]\s*)?(\d{1,2}))?/);
+  if (!m) return null;
+  let y = m[1] ? +m[1] : baseY; if (y < 100) y += 2000;
+  const mo = +m[2], d1 = +m[3], mo2 = m[4] ? +m[4] : mo, d2 = m[5] ? +m[5] : null;
+  if (!y || mo < 1 || mo > 12 || d1 < 1 || d1 > 31) return null;
+  const date = d2 ? (mo2 !== mo ? `${mo}/${d1}~${mo2}/${d2}` : `${mo}/${d1}~${d2}`) : `${mo}/${d1}`;
+  const s = new Date(y, mo - 1, d1), e = d2 ? new Date(mo2 < mo ? y + 1 : y, mo2 - 1, d2) : s;
+  return { y, m: mo, date, days: Math.round((e - s) / 864e5) + 1 };
+}
+function syncAptFairs(markDirty) {
+  const made = [];
+  DB.apts.forEach(a => {
+    const f = parseFairDate(a.mg?.fairDate, a.y); if (!f) return;
+    let e = DB.events.find(x => x.aptId === a.id && x.y === f.y && x.m === f.m) || DB.events.find(x => x.fromApt === a.id);
+    const stores = String(a.mg.stores || '').split(/[.,·/\s]+/).map(x => x.replace(/점$/, '').trim()).filter(Boolean).map(x => ({ '신세계천아산': '신세계천안아산', '갤러리아센터': '갤러리아센터시티' })[x] || x);
+    if (!e) {
+      e = { id: 'F' + a.id + '-' + f.y + String(f.m).padStart(2, '0'), cha: 1, fromApt: a.id, aptId: a.id, name: a.name, hh: a.hh || null,
+        moveIn: `${String(a.y).slice(2)}.${String(a.m || '').padStart(2, '0')}`, region: [sidoS(a.sido), a.sigungu, a.dong].filter(Boolean).join(' ') };
+      DB.events.push(e); made.push(e);
+    }
+    if (e.fromApt === a.id) {   // 입주단지 관리에서 만든 일정만 그쪽 값으로 맞춤 (실적이 들어간 뒤엔 건드리지 않음)
+      const done = e.amt != null || e.cnt != null || e.closeAmt != null;
+      if (!done) Object.assign(e, { y: f.y, m: f.m, date: f.date, days: f.days });
+      if (a.mg.host && !e.host) e.host = a.mg.host;
+      if (a.mg.venue && !e.venue) e.venue = a.mg.venue;
+      if (stores.length && !e.stores) e.stores = { type: '당사', dp: stores.filter(x => !DEPTS.test(x)), dept: stores.filter(x => DEPTS.test(x)) };
+    }
+    if (markDirty) S.dirty.add(e.id);
+  });
+  return made;
+}
 function prep() {
+  syncAptFairs(false);
   DB.events.forEach(e => {
     e._s = startDate(e); e._e = endDate(e);
     e._done = e.amt != null || e.cnt != null || e.closeAmt != null || ((e.tag === '사전점검' || e.tag === '내부') && e._e < TODAY);
@@ -1310,7 +1345,12 @@ function editApt(a, isNew) {
     const m = {}; for (const k of ['status', 'fairDate', 'host', 'venue', 'invite', 'stores', 'attack', 'memo']) if (fd[k] && fd[k].trim()) m[k] = fd[k].trim();
     a.mg = m;
     if (isNew) DB.apts.push(a);
-    S.dirty.add(a.id); afterEdit(isNew ? '추가했습니다' : '적용했습니다');
+    S.dirty.add(a.id);
+    const ev = DB.events.find(x => x.fromApt === a.id);
+    const nf = parseFairDate(a.mg.fairDate, a.y);
+    if (ev && nf && !(ev.amt != null || ev.cnt != null)) { ev.host = a.mg.host || ev.host; ev.venue = a.mg.venue || ev.venue; delete ev.stores; }
+    syncAptFairs(true);
+    afterEdit(isNew ? '추가했습니다' : (nf ? '적용했습니다 · 일정에 박람회 등록' : '적용했습니다'));
   };
 }
 let saveTimer = null;
