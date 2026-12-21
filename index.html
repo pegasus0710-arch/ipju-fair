@@ -497,6 +497,18 @@ body.locked #inst,body.pc #inst{bottom:24px}
 #fairBox .fhint{font-size:12.5px;color:var(--mute)}
 @media (max-width:699px){#fairBox .frow{grid-template-columns:44px 1fr 34px}#fairBox .frow label:not(:first-of-type){grid-column:2/3}#fairBox .fpast{grid-template-columns:40px 1fr}#fairBox .fpast span:nth-child(3),#fairBox .fpast .fres{grid-column:2}}
 .tag.rtag{margin-left:4px}
+#fairBox .fcost{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;padding-top:8px;margin-top:2px;border-top:1px dashed #e3dccd}
+#fairBox .fcost label{width:110px}
+#fairBox .fcost input{height:34px}
+#fairBox .fcl{font:700 12.5px var(--head);color:var(--sub);align-self:center;width:44px;line-height:1.1}
+#fairBox .fcl small{display:block;font:400 11px var(--mono);color:var(--mute)}
+#fairBox .fct{align-self:center;font-size:12.5px;color:var(--sub);margin-left:4px}
+#fairBox .fct b{color:var(--ink)}
+#fairBox .fpast{grid-template-columns:44px 120px 1fr auto}
+#fairBox .fpast .fcost{background:transparent}
+#fairBox .fpast .fcost input{background:var(--paper)}
+#fairBox .fpast .fcost label span,#fairBox .frow .fcost label span{font-size:11px}
+@media (max-width:699px){#fairBox .fcost label{width:calc(33% - 6px)}#fairBox .fcl{width:100%}}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--raise);color:var(--ink);font-weight:700;padding:12px 18px;border-radius:12px;font-size:14px;z-index:70;opacity:0;pointer-events:none;transition:.2s;box-shadow:var(--sh-pop);border:2px solid var(--navy)}
 #toast.on{opacity:1}
 @media (min-width:1024px){body.pc #toast{bottom:28px}}
@@ -647,6 +659,9 @@ function parseFairDate(str, baseY) {
 }
 const normStores = (str) => String(str || '').split(/[.,·/\s]+/).map(x => x.replace(/점$/, '').trim()).filter(Boolean)
   .map(x => ({ '신세계천아산': '신세계천안아산', '갤러리아센터': '갤러리아센터시티' })[x] || x);
+const COSTK = [['costFee', '참가비'], ['costPromo', '판촉·사은품'], ['costEtc', '기타']];
+const evCost = (e) => COSTK.some(([k]) => e[k] != null) ? COSTK.reduce((t, [k]) => t + (Number(e[k]) || 0), 0) : null;
+const costRate = (e) => { const c = evCost(e); return c != null && e.amt ? c / e.amt * 100 : null; };
 const evDone = (e) => e.amt != null || e.cnt != null || e.closeAmt != null;
 // 예전 한 칸짜리(박람회 일정·주관사·장소) → 차수 목록(mg.fairs)으로 옮김
 function migrateAptFairs(a) {
@@ -1022,12 +1037,12 @@ function vListPC() {
   const tot = agg(rows.filter(e => e._done));
   const body = Object.keys(g).sort((a, b) => a - b).map(k => {
     const r = g[k], a = agg(r.filter(e => e._done));
-    return `<tr class="mrow"><td class="l" colspan="6">${String(Math.floor(k / 100)).slice(2)}년 ${k % 100}월 · ${a.n}건</td><td>${fmt(a.hh)}</td><td>${fmt(a.target)}</td><td>${fmt(a.amt)}</td><td>${fmt(a.cnt)}</td><td>${a.rate != null ? fmt(a.rate) + '%' : ''}</td><td>${fmt(a.unit, 1)}</td><td>${fmt(a.closeAmt)}</td><td>${fmt(a.dvmCnt)}</td><td>${fmt(a.dvmAmt)}</td></tr>`
-      + r.map(e => `<tr class="click ${S.dirty.has(e.id) ? 'dirty' : ''}" data-ev="${e.id}"><td class="l">${esc(e.date)}</td><td class="l">${e.wk ? esc(e.wk) : ''}</td><td class="l wrap">${evTags(e)}${esc(e.name)}</td><td class="l">${esc(e.host || '')}</td><td class="l">${esc(e.venue || '')}</td><td class="l">${esc(e.moveIn || '')}</td><td>${fmt(e.hh)}</td><td>${fmt(e.target)}</td><td><b>${fmt(e.amt)}</b></td><td>${fmt(e.cnt)}</td><td><span class="rate ${rateCls(e._rate)}">${e._rate != null ? fmt(e._rate) + '%' : ''}</span></td><td>${fmt(e.unit, 1)}</td><td>${fmt(e.closeAmt)}</td><td>${fmt(e.dvmCnt)}</td><td>${fmt(e.dvmAmt)}</td></tr>`).join('');
+    return `<tr class="mrow"><td class="l" colspan="6">${String(Math.floor(k / 100)).slice(2)}년 ${k % 100}월 · ${a.n}건</td><td>${fmt(a.hh)}</td><td>${fmt(a.target)}</td><td>${fmt(a.amt)}</td><td>${fmt(a.cnt)}</td><td>${a.rate != null ? fmt(a.rate) + '%' : ''}</td><td>${fmt(a.unit, 1)}</td><td>${fmt(a.closeAmt)}</td><td>${fmt(a.dvmCnt)}</td><td>${fmt(a.dvmAmt)}</td>${(() => { const C = r.filter(e => evCost(e) != null), c = C.reduce((t, e) => t + evCost(e), 0), am = C.reduce((t, e) => t + (e.amt || 0), 0); return `<td>${C.length ? fmt(c, 1) : ''}</td><td>${C.length && am ? fmt(c / am * 100, 1) + '%' : ''}</td>`; })()}</tr>`
+      + r.map(e => `<tr class="click ${S.dirty.has(e.id) ? 'dirty' : ''}" data-ev="${e.id}"><td class="l">${esc(e.date)}</td><td class="l">${e.wk ? esc(e.wk) : ''}</td><td class="l wrap">${evTags(e)}${esc(e.name)}</td><td class="l">${esc(e.host || '')}</td><td class="l">${esc(e.venue || '')}</td><td class="l">${esc(e.moveIn || '')}</td><td>${fmt(e.hh)}</td><td>${fmt(e.target)}</td><td><b>${fmt(e.amt)}</b></td><td>${fmt(e.cnt)}</td><td><span class="rate ${rateCls(e._rate)}">${e._rate != null ? fmt(e._rate) + '%' : ''}</span></td><td>${fmt(e.unit, 1)}</td><td>${fmt(e.closeAmt)}</td><td>${fmt(e.dvmCnt)}</td><td>${fmt(e.dvmAmt)}</td><td>${evCost(e) != null ? fmt(evCost(e), 1) : ''}</td><td>${costRate(e) != null ? fmt(costRate(e), 1) + '%' : ''}</td></tr>`).join('');
   }).join('');
   return `<div class="pagehead"><div><h2>박람회 실적</h2><p>${S.year === 'all' ? '전체' : S.year + '년'} · 완료 ${tot.n}건 · 판매 ${fmt(tot.amt)} / 목표 ${fmt(tot.target)} (${fmt(tot.rate)}%) · 단위 백만원</p></div>
     <div class="toolbar">${yearChips(true)}<input id="q" class="search" placeholder="단지명 · 주관사 · 장소 검색" value="${esc(S.q)}">${savePill()}${S.edit ? '<button class="btn pri" id="newEv">+ 박람회 추가</button>' : ''}</div></div>
-  <div class="tblwrap"><table class="tbl num"><thead><tr><th class="l">일정</th><th class="l">주차</th><th class="l">단지 / 박람회</th><th class="l">주관사</th><th class="l">장소</th><th class="l">입주</th><th>세대</th><th>목표<small class="u">백만</small></th><th>판매금액<small class="u">백만</small></th><th>건수</th><th>달성률</th><th>객단가<small class="u">백만</small></th><th>실판매마감<small class="u">백만</small></th><th>DVM건</th><th>DVM<small class="u">백만</small></th></tr></thead><tbody>${body || '<tr><td colspan="15" class="l empty">검색 결과가 없습니다</td></tr>'}</tbody></table></div>`;
+  <div class="tblwrap"><table class="tbl num"><thead><tr><th class="l">일정</th><th class="l">주차</th><th class="l">단지 / 박람회</th><th class="l">주관사</th><th class="l">장소</th><th class="l">입주</th><th>세대</th><th>목표<small class="u">백만</small></th><th>판매금액<small class="u">백만</small></th><th>건수</th><th>달성률</th><th>객단가<small class="u">백만</small></th><th>실판매마감<small class="u">백만</small></th><th>DVM건</th><th>DVM<small class="u">백만</small></th><th>비용<small class="u">백만</small></th><th>비용률<small class="u">판매 대비</small></th></tr></thead><tbody>${body || '<tr><td colspan="17" class="l empty">검색 결과가 없습니다</td></tr>'}</tbody></table></div>`;
 }
 
 /* ---------- 일정 ---------- */
@@ -1286,6 +1301,7 @@ function openEvent(id) {
     ['판매', e.amt != null ? `${fmt(e.amt)} 백만원 · ${fmt(e.cnt)}건` : (e.cnt != null ? fmt(e.cnt) + '건' : '–')],
     ['달성률', e._rate != null ? `<b class="rate ${rateCls(e._rate)}">${fmt(e._rate)}%</b>` : '–'],
     ['객단가', e.unit != null ? fmt(e.unit, 1) + ' 백만원' : '–'], ['결재금액', e.pay != null ? fmt(e.pay) + ' 백만원' : '–'],
+    ['비용', evCost(e) != null ? `<b>${fmt(evCost(e), 1)} 백만원</b>${costRate(e) != null ? ` · 판매 대비 ${fmt(costRate(e), 1)}%` : ''}<div style="font-size:12.5px;color:var(--sub)">${COSTK.filter(([k]) => e[k] != null).map(([k, l]) => `${l} ${fmt(e[k], 1)}`).join(' · ')}</div>` : '–'],
     ['실판매 마감', e.closeAmt != null ? `${fmt(e.closeAmt)} 백만원${e.closeCnt != null ? ' · ' + fmt(e.closeCnt) + '건' : ''}` : '–'],
     ['DVM', e.dvmAmt != null || e.dvmCnt != null ? `${fmt(e.dvmAmt)} 백만원 · ${fmt(e.dvmCnt)}건` : '–'], ['참여 매장', storesHtml(e.stores)]
   ];
@@ -1311,6 +1327,8 @@ function editEvent(e, isNew) {
     ${F('target', '목표', e.target, {num: 1})}${F('amt', '판매금액 (부가세별도)', e.amt, {num: 1})}${F('cnt', '판매건수', e.cnt, {num: 1})}
     ${F('unit', '객단가', e.unit, {num: 1, hint: '비우면 판매금액÷건수로 자동'})}${F('pay', '결재금액', e.pay, {num: 1})}${F('closeCnt', '실판매 마감 건수', e.closeCnt, {num: 1})}
     ${F('closeAmt', '실판매 마감 실적 (부가세포함)', e.closeAmt, {num: 1})}${F('dvmCnt', 'DVM 건수', e.dvmCnt, {num: 1})}${F('dvmAmt', 'DVM 실적', e.dvmAmt, {num: 1})}
+    <div class="grp">박람회 비용 (백만원)</div>
+    ${F('costFee', '참가비', e.costFee, {num: 1})}${F('costPromo', '판촉·사은품', e.costPromo, {num: 1})}${F('costEtc', '기타', e.costEtc, {num: 1})}
     <div class="grp">참여 매장</div>
     ${F('stType', '상권구분', st.type || '', {w: 1, sel: ['', '당사', 'SDP']})}${F('stDp', 'DP (쉼표로 구분)', (st.dp || []).join(', '), {w: 3})}${F('stDept', '백화점 (쉼표)', (st.dept || []).join(', '))}
     <div class="grp">매장별 · 사원별 실적 <span style="font:400 12.5px var(--mono);color:var(--mute)">판매건수·금액에는 구독이 포함됩니다 · 금액 백만원</span></div>
@@ -1324,7 +1342,7 @@ function editEvent(e, isNew) {
   $('#apply').onclick = () => {
     const fd = Object.fromEntries(new FormData($('#ef')));
     if (!fd.name.trim()) return toast('단지 / 박람회명을 입력하세요');
-    const nums = ['y', 'm', 'days', 'cha', 'hh', 'target', 'amt', 'cnt', 'unit', 'pay', 'closeCnt', 'closeAmt', 'dvmCnt', 'dvmAmt'];
+    const nums = ['y', 'm', 'days', 'cha', 'hh', 'target', 'amt', 'cnt', 'unit', 'pay', 'closeCnt', 'closeAmt', 'dvmCnt', 'dvmAmt', 'costFee', 'costPromo', 'costEtc'];
     for (const [k, v] of Object.entries(fd)) { if (k.startsWith('st') || k === 'shops') continue; const val = nums.includes(k) ? numOrNull(v) : (v.trim() || null); if (val == null) delete e[k]; else e[k] = val; }
     if (e.unit == null && e.amt != null && e.cnt) e.unit = Math.round(e.amt / e.cnt * 10) / 10;
     const sh = readShopEditor();
@@ -1355,23 +1373,29 @@ function openApt(id) {
     <div class="list" style="grid-template-columns:1fr">${a._ev.map(evCard).join('') || '<div class="empty" style="padding:14px 0">연결된 박람회가 없습니다</div>'}</div>`);
 }
 let FAIRS = [];
+const costInputs = (e, key) => `<div class="fcost" data-ck="${key}"><span class="fcl">비용<small>백만</small></span>${COSTK.map(([k, l]) => `<label><span>${l}</span><input data-c="${k}" inputmode="decimal" value="${e && e[k] != null ? e[k] : ''}"></label>`).join('')}<span class="fct num">${(() => { const c = e ? evCost(e) : null; return c == null ? '' : `합계 <b>${fmt(c, 1)}</b>${e.amt ? ` · 판매 대비 <b>${fmt(c / e.amt * 100, 1)}%</b>` : ''}`; })()}</span></div>`;
 // 앱에 이미 있던(실적 시트로 들어온) 이 단지의 박람회 — 입주단지 관리에서 만든 것 제외
 const aptPastFairs = (a) => (a._ev || []).filter(e => !e.fromApt).sort((x, y) => x._s - y._s);
 function nextCha(a) { return Math.max(0, ...aptPastFairs(a).map(e => e.cha || 1), ...FAIRS.map(f => f.cha)) + 1; }
-function pullFairs() { $$('#fairBox .frow').forEach(r => { const f = FAIRS[+r.dataset.i]; $$('input', r).forEach(i => f[i.dataset.k] = i.value.trim()); }); }
+function pullFairs() { $$('#fairBox .frow').forEach(r => { const f = FAIRS[+r.dataset.i]; $$('input[data-k]', r).forEach(i => f[i.dataset.k] = i.value.trim()); const c = {}; $$('input[data-c]', r).forEach(i => c[i.dataset.c] = numOrNull(i.value)); f._cost = c; }); }
+function readCosts() { const out = {}; $$('#fairBox .fcost').forEach(b => { const c = {}; $$('input[data-c]', b).forEach(i => c[i.dataset.c] = numOrNull(i.value)); out[b.dataset.ck] = c; }); return out; }
+function applyCost(e, c) { if (!e || !c) return false; let ch = false; COSTK.forEach(([k]) => { const v = c[k]; if ((e[k] ?? null) !== (v ?? null)) { if (v == null) delete e[k]; else e[k] = v; ch = true; } }); return ch; }
 function drawFairs(a) {
   const box = $('#fairBox'); if (!box) return;
-  const past = aptPastFairs(a).map(e => `<div class="fpast"><span class="fcha">${e.cha || 1}차</span><span class="mono">${String(e.y).slice(2)}.${esc(e.date)}</span><span>${esc(e.host || '')}${e.venue ? ' · ' + esc(e.venue) : ''}</span><span class="fres">${e._done ? `판매 ${fmt(e.amt)} 백만 · ${fmt(e.cnt)}건` : '실적 입력 전'}</span></div>`).join('');
+  const past = aptPastFairs(a).map(e => `<div class="fpast"><span class="fcha">${e.cha || 1}차</span><span class="mono">${String(e.y).slice(2)}.${esc(e.date)}</span><span>${esc(e.host || '')}${e.venue ? ' · ' + esc(e.venue) : ''}</span><span class="fres">${e._done ? `판매 ${fmt(e.amt)} 백만 · ${fmt(e.cnt)}건` : '실적 입력 전'}</span>${costInputs(e, 'ev:' + e.id)}</div>`).join('');
   const rows = FAIRS.map((f, i) => { const ev = DB.events.find(x => x.fromApt === a.id && (x.cha || 1) === f.cha); const done = ev && evDone(ev);
     return `<div class="frow" data-i="${i}"><span class="fcha">${f.cha}차</span>
       <label><span>일정</span><input data-k="date" value="${esc(f.date || '')}" placeholder="27.02.13~14" ${done ? 'title="실적이 입력돼 날짜는 박람회 실적에서 고쳐요"' : ''}></label>
       <label><span>주관사</span><input data-k="host" value="${esc(f.host || '')}"></label>
       <label><span>장소</span><input data-k="venue" value="${esc(f.venue || '')}"></label>
       <label class="wide"><span>참여매장</span><input data-k="stores" value="${esc(f.stores || '')}" placeholder="비우면 단지 배정점"></label>
-      <button type="button" class="shdel" data-fdel="${i}" title="${done ? '실적이 있어 일정은 남아요' : '이 차수 삭제'}">✕</button>${done ? '<span class="fdone">실적 입력됨</span>' : ''}</div>`; }).join('');
+      <button type="button" class="shdel" data-fdel="${i}" title="${done ? '실적이 있어 일정은 남아요' : '이 차수 삭제'}">✕</button>${done ? '<span class="fdone">실적 입력됨</span>' : ''}${costInputs(f._cost || ev, 'fr:' + i)}</div>`; }).join('');
   const canAdd = aptPastFairs(a).length || FAIRS.some(f => f.date);
   box.innerHTML = `${past ? `<div class="fpastw"><div class="fhint">이미 진행한 박람회</div>${past}</div>` : ''}${rows}
     ${canAdd ? `<button type="button" class="btn sm" id="fairAdd">+ ${nextCha(a)}차 박람회 추가</button>` : '<div class="fhint">1차 일정을 넣으면 2차를 추가할 수 있어요</div>'}`;
+  box.addEventListener('input', (ev) => { const cb = ev.target.closest('.fcost'); if (!cb) return; const c = {}; $$('input[data-c]', cb).forEach(i => c[i.dataset.c] = numOrNull(i.value)); const tot = COSTK.some(([k]) => c[k] != null) ? COSTK.reduce((t, [k]) => t + (c[k] || 0), 0) : null;
+    const k = cb.dataset.ck, e = k.startsWith('ev:') ? DB.events.find(x => x.id === k.slice(3)) : DB.events.find(x => x.fromApt === a.id && (x.cha || 1) === FAIRS[+k.slice(3)]?.cha);
+    $('.fct', cb).innerHTML = tot == null ? '' : `합계 <b>${fmt(tot, 1)}</b>${e?.amt ? ` · 판매 대비 <b>${fmt(tot / e.amt * 100, 1)}%</b>` : ''}`; });
   box.oninput = (ev) => { if (ev.target.dataset.k === 'date') { pullFairs(); const has = !!(aptPastFairs(a).length || FAIRS.some(f => f.date)); if (has !== !!$('#fairAdd')) { const pos = ev.target.selectionStart, i = ev.target.closest('.frow').dataset.i; drawFairs(a); const n = $(`#fairBox .frow[data-i="${i}"] [data-k=date]`); n.focus(); n.setSelectionRange(pos, pos); } } };
   const add = $('#fairAdd'); if (add) add.onclick = () => { pullFairs(); const last = FAIRS[FAIRS.length - 1]; FAIRS.push({ cha: nextCha(a), date: '', host: last?.host || '', venue: last?.venue || '', stores: last?.stores || '' }); drawFairs(a); $(`#fairBox .frow[data-i="${FAIRS.length - 1}"] [data-k=date]`).focus(); };
   $$('[data-fdel]', box).forEach(b => b.onclick = () => { pullFairs(); const f = FAIRS[+b.dataset.fdel]; if ((f.date || f.host) && !confirm(`${f.cha}차 박람회를 지울까요?`)) return; FAIRS.splice(+b.dataset.fdel, 1); drawFairs(a); });
@@ -1406,7 +1430,8 @@ function editApt(a, isNew) {
     pullFairs();
     const bad = FAIRS.find(f => f.date && !parseFairDate(f.date, a.y)); if (bad) return toast(`${bad.cha}차 일정 형식을 확인하세요 (예: 27.02.13~14)`);
     const m = {}; for (const k of ['status', 'invite', 'stores', 'attack', 'memo']) if (fd[k] && fd[k].trim()) m[k] = fd[k].trim();
-    const keep = FAIRS.filter(f => f.date || f.host || f.venue);
+    const COSTS = readCosts();
+    const keep = FAIRS.filter(f => f.date || f.host || f.venue).map(f => { const { _cost, ...r } = f; return r; });
     // 지운 차수: 실적 없는 일정은 같이 지우고, 실적이 있으면 남겨 둠
     const gone = (a.mg.fairs || []).filter(o => !keep.some(f => f.cha === o.cha));
     let kept = 0;
@@ -1417,6 +1442,10 @@ function editApt(a, isNew) {
     if (isNew) DB.apts.push(a);
     S.dirty.add(a.id);
     syncAptFairs(true);
+    Object.entries(COSTS).forEach(([k, c]) => { let e;
+      if (k.startsWith('ev:')) e = DB.events.find(x => x.id === k.slice(3));
+      else { const f = FAIRS[+k.slice(3)]; e = f && DB.events.find(x => x.fromApt === a.id && (x.cha || 1) === f.cha); }
+      if (applyCost(e, c)) S.dirty.add(e.id); });
     const nf = (a.mg.fairs || []).filter(f => parseFairDate(f.date, a.y)).length;
     afterEdit(isNew ? '추가했습니다' : (nf ? `적용했습니다 · 박람회 ${nf}건 일정에 반영` : '적용했습니다'));
   };
