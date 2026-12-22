@@ -302,7 +302,7 @@ body.locked #inst,body.pc #inst{bottom:24px}
 .twrap{position:relative;height:250px;background:var(--sink);box-shadow:var(--sh-sink);border-radius:10px}
 .tsvg{position:absolute;inset:0;width:100%;height:calc(100% - 4px)}
 .tl{position:absolute;transform:translate(-50%,-150%);font:700 11.5px var(--mono);letter-spacing:-.04em;background:rgba(255,255,255,.9);padding:0 3px;border-radius:4px;pointer-events:none;white-space:nowrap}
-.tcols{position:absolute;left:2.4%;right:0.8%;top:0;bottom:0;display:grid;grid-template-columns:repeat(12,1fr)}
+.tcols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
 .tcols .col{cursor:pointer;border-radius:6px}.tcols .col:hover,.tcols .col.on{background:rgba(15,90,99,.08)}
 .tmon{position:absolute;left:0;right:0;bottom:4px;height:16px}.tmon span{position:absolute;transform:translateX(-50%);font:400 11.5px var(--mono);color:var(--mute);white-space:nowrap}
 @media (max-width:699px){.twrap{height:220px}.tl{font-size:10px;letter-spacing:-.08em}.tmon span{font-size:10px;letter-spacing:-.06em}}
@@ -516,6 +516,12 @@ body.pc .fbar .search{width:220px;margin:0 0 0 auto}
 .tblwrap{border-radius:4px}
 .ysec{align-items:center;justify-content:flex-start;gap:12px 18px;margin:30px 0 0;padding:0;border:0}.ysec h2{font-size:22px}.facts{display:flex;gap:6px 22px;flex-wrap:wrap}
 .twrap{background:none;box-shadow:none}.tcard{padding:0}.tl{font-size:13px}
+.tcard{--cy:72px;--cs:88px}.tcard .legend{margin:0 0 6px}
+body.pc .twrap{margin:0 var(--cs) 0 var(--cy)}
+body.pc .ttb{table-layout:fixed;width:100%;margin-top:0;font-size:14px}.ttb .cy{width:var(--cy)}.ttb .cs{width:var(--cs)}
+body.pc .ttb th:not(.l),body.pc .ttb td:not(.l){text-align:center;padding-left:0;padding-right:0}
+body.pc .ttb thead th{border-top:1px solid var(--line);color:var(--ink);font-size:13.5px}
+.tmo{margin-top:12px}.tmo th.on{color:var(--ink);font-weight:800}.tmo .sumr td{font-weight:750;border-top:1.5px solid var(--ink)}
 .shopsum th.sortable:hover{background:var(--sink)}.shopsum th.on{background:none;color:var(--ink);font-weight:800;box-shadow:none}.shopsum th .arr{color:var(--navy)}
 .shopsum th.gh{background:none;min-width:170px}.shopsum td.gc{border-left:0;min-width:170px}.shopsum .gb{background:none;border-radius:0;height:9px}.shopsum .gb i,.shopsum .gb i.d{background:var(--navy);border-radius:0}
 .savepill{border:0;height:32px;border-radius:6px}.savepill.busy{background:#fff3d6;color:#6b4600}.savepill.busy i{background:var(--amber);animation:pulse 1s infinite}
@@ -538,7 +544,16 @@ body:not(.pc) .mhead{margin:20px 0 8px;border:0;padding:0}
 body:not(.pc) .pagehead h2{font-size:22px}
 body:not(.pc) .ptb{font-size:14px}body:not(.pc) .ptb th,body:not(.pc) .ptb td{padding-left:5px;padding-right:5px}
 @media (prefers-reduced-motion:reduce){.dday .pulse:after,.savepill.busy i{animation:none}}
-.cl+.cl{margin-top:8px}.cl small{display:block;font-size:13px;color:var(--sub)}
+.sb{display:block;font-size:13px;color:var(--sub)}
+.rnd{width:100%;border-collapse:collapse;font-size:14.5px}
+.rnd th,.rnd td{padding:8px;text-align:right;border-bottom:1px solid var(--line2);vertical-align:top}
+.rnd th{white-space:nowrap}.rnd tbody th{font-weight:500;color:var(--sub);padding-left:0}.rnd .l{text-align:left}
+.dep{white-space:nowrap}
+.rnd thead th{font-size:14px;border-bottom:1.5px solid var(--ink)}
+.rnd td.tx{font-size:13.5px;word-break:keep-all;overflow-wrap:anywhere}
+.rnd .st th,.rnd .st td{font-weight:750;color:var(--ink)}.rnd .tt th,.rnd .tt td{background:var(--sink)}.rnd .tt th{padding-left:0}
+.rnd .sum{font-weight:700}.rnd .gr th{padding-top:18px;font-weight:750;color:var(--ink);border-bottom:1px solid var(--ink)}.rnd .gr small{font-weight:400;color:var(--sub)}
+@media (max-width:1023px){.rnd{font-size:13.5px}.rnd th,.rnd td{padding-left:4px;padding-right:4px}.rnd thead th{font-size:13px}.rnd thead .km{display:none}.rnd td.tx{font-size:12.5px}}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--raise);color:var(--ink);font-weight:700;padding:12px 18px;border-radius:6px;font-size:14px;z-index:70;opacity:0;pointer-events:none;transition:.2s;box-shadow:var(--sh-pop);border:2px solid var(--navy)}
 #toast.on{opacity:1}
 @media (min-width:1024px){body.pc #toast{bottom:28px}}
@@ -709,6 +724,10 @@ function fairEvent(a, fr) {
 }
 // 날짜가 아직 없는 차수의 예상 비용은 mg.fairs[].cost 에 둔다 (날짜가 잡히면 박람회로 옮김)
 const pendCosts = (a) => (a.mg.fairs || []).filter(fr => fr.cost && evCost(fr.cost) != null && !fairEvent(a, fr));
+function aptRounds(a) {
+  return [...repFairs(a).map(e => ({ cha: e.cha || 1, e, c: e, done: e._done })),
+    ...(a.mg.fairs || []).filter(fr => !fairEvent(a, fr) && (fr.host || fr.venue || fr.stores || fr.cost)).map(fr => ({ cha: fr.cha, fr, c: fr.cost || {}, done: false }))];
+}
 function syncAptFairs(markDirty) {
   DB.apts.forEach(a => {
     migrateAptFairs(a);
@@ -896,9 +915,9 @@ function yBars(title, unit, stats, key, d = 0, col) {
   return `<div class="ych"><div class="ct"><b>${title}</b><span>${unit}</span></div><div class="ybars">${cells}</div></div>`;
 }
 function trendChart(stats, col, idp) {
-  const W = 1000, H = 230, L = 34, R = 18, T = 26, B = 28;
+  const pc = isPC(), W = 1200, H = 230, L = 0, R = 0, T = 26, B = pc ? 10 : 28;   // 달마다 같은 폭: PC에서는 아래 표의 월 칸과 열이 맞는다
   const all = stats.flatMap(x => x.months).filter(v => v != null); const mx = Math.max(1, ...all) * 1.12;
-  const X = (i) => L + i * (W - L - R) / 11, Yp = (v) => T + (H - T - B) * (1 - v / mx);
+  const X = (i) => (i + .5) * W / 12, Yp = (v) => T + (H - T - B) * (1 - v / mx);
   const now = TODAY.getFullYear(), latest = [...stats].reverse().find(x => x.months.some(v => v != null));
   let svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="tsvg">`;
   [0.25, 0.5, 0.75, 1].forEach(t => svg += `<line x1="${L}" x2="${W - R}" y1="${Yp(mx * t / 1.12)}" y2="${Yp(mx * t / 1.12)}" stroke="#d8e0e2" stroke-dasharray="3 4"/>`);
@@ -912,9 +931,11 @@ function trendChart(stats, col, idp) {
   const cols = Array.from({ length: 12 }, (_, i) => { const tip = `<b>${i + 1}월 판매금액</b><br>` + stats.map(x => `${String(x.y).slice(2)}년 ${x.months[i] == null ? '–' : '<b>' + fmt(x.months[i]) + '</b> 백만원'}`).join('<br>');
     return `<div class="col" data-tip="${esc(tip)}"></div>`; }).join('');
   const months = Array.from({ length: 12 }, (_, i) => `<span style="left:${X(i) / W * 100}%">${i + 1}월</span>`).join('');
-  const table = `<div class="scrollx"><table class="tbl num ttb"><thead><tr><th class="l">연도</th>${Array.from({ length: 12 }, (_, i) => `<th>${i + 1}월</th>`).join('')}<th>합계</th></tr></thead><tbody>${[...stats].reverse().map(x => `<tr class="trow" data-ty="${x.y}"><td class="l"><i class="dot" style="background:${col[x.y]}"></i>${String(x.y).slice(2)}년</td>${x.months.map(v => `<td>${v == null ? '<span class="na">–</span>' : fmt(v)}</td>`).join('')}<td><b>${x.amt == null ? '–' : fmt(x.amt)}</b></td></tr>`).join('')}</tbody></table></div>`;
-  return `<div class="tcard" style="position:relative"><div class="twrap" id="${idp}">${svg}${labels}<div class="tcols">${cols}</div><div class="tmon">${months}</div></div><div id="ctip" class="ctip"></div>
-    <div class="legend">${stats.map(x => `<span class="trow" data-ty="${x.y}"><i style="background:${col[x.y]};height:4px"></i>${String(x.y).slice(2)}년${x.months.every(v => v == null) ? ' (입력 전)' : ''}</span>`).join('')}<span style="margin-left:auto">점 위 숫자는 ${latest ? String(latest.y).slice(2) + '년' : ''}이에요. ${isPC() ? '연도에 마우스를 올리면' : '연도를 누르면'} 그 해로 바뀌어요</span></div>${table}</div>`;
+  const rev = [...stats].reverse(), na = '<span class="na">–</span>';
+  const table = !pc ? `<table class="ptb num tmo"><thead><tr><th class="l">월</th>${rev.map(x => `<th class="trow" data-ty="${x.y}"><i class="dot" style="background:${col[x.y]}"></i>${String(x.y).slice(2)}년</th>`).join('')}</tr></thead><tbody>${Array.from({ length: 12 }, (_, i) => `<tr><td class="l">${i + 1}월</td>${rev.map(x => `<td>${x.months[i] == null ? na : fmt(x.months[i])}</td>`).join('')}</tr>`).join('')}<tr class="sumr"><td class="l">합계</td>${rev.map(x => `<td>${x.amt == null ? na : fmt(x.amt)}</td>`).join('')}</tr></tbody></table>`
+    : `<div><table class="tbl num ttb"><colgroup><col class="cy">${'<col>'.repeat(12)}<col class="cs"></colgroup><thead><tr><th class="l">연도</th>${Array.from({ length: 12 }, (_, i) => `<th>${i + 1}월</th>`).join('')}<th>합계</th></tr></thead><tbody>${[...stats].reverse().map(x => `<tr class="trow" data-ty="${x.y}"><td class="l"><i class="dot" style="background:${col[x.y]}"></i>${String(x.y).slice(2)}년</td>${x.months.map(v => `<td>${v == null ? '<span class="na">–</span>' : fmt(v)}</td>`).join('')}<td><b>${x.amt == null ? '–' : fmt(x.amt)}</b></td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="tcard" style="position:relative"><div class="legend">${stats.map(x => `<span class="trow" data-ty="${x.y}"><i style="background:${col[x.y]};height:4px"></i>${String(x.y).slice(2)}년${x.months.every(v => v == null) ? ' (입력 전)' : ''}</span>`).join('')}<span style="margin-left:auto">점 위 숫자는 ${latest ? String(latest.y).slice(2) + '년' : ''}이에요. ${isPC() ? '연도에 마우스를 올리면' : '연도를 누르면'} 그 해로 바뀌어요</span></div>
+    <div class="twrap" id="${idp}">${svg}${labels}<div class="tcols">${cols}</div>${pc ? '' : `<div class="tmon">${months}</div>`}</div><div id="ctip" class="ctip"></div>${table}</div>`;
 }
 function openYearPopup() {
   const ys = allYears(), stats = ys.map(yearStat), col = colorsFor(ys), last = stats[stats.length - 1];
@@ -1299,12 +1320,13 @@ function vAptPC() {
   const hostOf = (a) => { const h = repFairs(a).map(e => e.host || ''); return [...new Set(h)].length > 1 ? h.map(esc).join('<br>') : esc(h[0] || (a.mg.fairs || []).map(f => f.host).find(Boolean) || ''); };
   // 값이 하나라도 있을 때만 보이는 칸
   const opt = [['고객초청', a => a.mg.invite], ['배정점', a => a.mg.stores], ['메모', a => a.mg.memo]].filter(([, f]) => rows.some(f));
-  const n = 9 + opt.length;
+  const n = 10 + opt.length;
+  const costOf = (a) => { const v = aptRounds(a).map(r => [evCost(r.c), r.done]).filter(x => x[0] != null); return v.length ? `${v.every(x => !x[1]) ? '<span class="dep">예상</span> ' : ''}${fmt(v.reduce((t, x) => t + x[0], 0), 1)}${v.some(x => !x[1]) && v.some(x => x[1]) ? '<br><span class="dep">예상 포함</span>' : ''}` : ''; };
   const tr = byMoveMonth(rows).map(([m, L]) => `<tr class="mrow"><td class="l" colspan="3">${m ? m + '월 입주' : '입주월 미상'}, ${L.length}곳</td><td>${fmt(L.reduce((t, a) => t + (a.hh || 0), 0))}</td><td>${fmt(L.reduce((t, a) => t + (capaOf({ hh: a.hh }) || 0), 0))}</td><td colspan="${n - 5}"></td></tr>`
-    + L.map(a => `<tr class="click ${S.dirty.has(a.id) ? 'dirty' : ''}" data-apt="${a.id}"><td class="l nm">${esc(a.name)}${a.flag ? ' <small class="dep">시트</small>' : ''}</td><td class="l">${esc(sidoS(a.sido))} <span class="dep">${esc([a.sigungu, a.dong].filter(Boolean).join(' '))}</span></td><td class="l">${esc(a.type)}</td><td>${fmt(a.hh)}</td><td>${fmt(capaOf({ hh: a.hh }))}</td><td class="l">${kindTags(a)}</td><td class="l">${fairOf(a)}</td><td class="l">${hostOf(a)}</td><td>${a._agg.amt ? `<b>${fmt(a._agg.amt)}</b>${a._agg.rate != null ? ` <span class="rate ${rateCls(a._agg.rate)}">${fmt(a._agg.rate)}%</span>` : ''}` : ''}</td>${opt.map(([, f]) => `<td class="l memo" title="${esc(f(a) || '')}">${esc(f(a) || '')}</td>`).join('')}</tr>`).join('')).join('');
+    + L.map(a => `<tr class="click ${S.dirty.has(a.id) ? 'dirty' : ''}" data-apt="${a.id}"><td class="l nm">${esc(a.name)}${a.flag ? ' <small class="dep">시트</small>' : ''}</td><td class="l">${esc(sidoS(a.sido))} <span class="dep">${esc([a.sigungu, a.dong].filter(Boolean).join(' '))}</span></td><td class="l">${esc(a.type)}</td><td>${fmt(a.hh)}</td><td>${fmt(capaOf({ hh: a.hh }))}</td><td class="l">${kindTags(a)}</td><td class="l">${fairOf(a)}</td><td class="l">${hostOf(a)}</td><td>${costOf(a)}</td><td>${a._agg.amt ? `<b>${fmt(a._agg.amt)}</b>${a._agg.rate != null ? ` <span class="rate ${rateCls(a._agg.rate)}">${fmt(a._agg.rate)}%</span>` : ''}` : ''}</td>${opt.map(([, f]) => `<td class="l memo" title="${esc(f(a) || '')}">${esc(f(a) || '')}</td>`).join('')}</tr>`).join('')).join('');
   return `<div class="fbar"><h2>입주단지</h2>${aptFilters()}<input id="aq" class="search" placeholder="단지명, 지역 검색" value="${esc(S.aptQ)}">${S.edit ? '<button class="btn pri" id="newApt">단지 추가</button>' : ''}</div>
   ${aptPanel(base, rows)}
-  <div class="tblwrap gap" style="max-height:none"><table class="tbl num"><thead><tr><th class="l">단지</th><th class="l">지역</th><th class="l">유형</th><th>세대</th><th>CAPA</th><th class="l">상태</th><th class="l">박람회</th><th class="l">주관사</th><th>판매, 달성률</th>${opt.map(([l]) => `<th class="l">${l}</th>`).join('')}</tr></thead><tbody>${tr || `<tr><td colspan="${n}" class="l empty">조건에 맞는 단지가 없어요. 필터를 전체로 바꿔 보세요.</td></tr>`}</tbody></table></div>${APT_FOOT}`;
+  <div class="tblwrap gap" style="max-height:none"><table class="tbl num"><thead><tr><th class="l">단지</th><th class="l">지역</th><th class="l">유형</th><th>세대</th><th>CAPA</th><th class="l">상태</th><th class="l">박람회</th><th class="l">주관사</th><th>비용</th><th>판매, 달성률</th>${opt.map(([l]) => `<th class="l">${l}</th>`).join('')}</tr></thead><tbody>${tr || `<tr><td colspan="${n}" class="l empty">조건에 맞는 단지가 없어요. 필터를 전체로 바꿔 보세요.</td></tr>`}</tbody></table></div>${APT_FOOT}`;
 }
 
 /* ---------- 상세 / 편집 ---------- */
@@ -1428,14 +1450,14 @@ function openEvent(id) {
     ['판매', e.amt != null ? `${fmt(e.amt)} 백만원 · ${fmt(e.cnt)}건` : (e.cnt != null ? fmt(e.cnt) + '건' : '–')],
     ['달성률', e._rate != null ? `<b class="rate ${rateCls(e._rate)}">${fmt(e._rate)}%</b>` : '–'],
     ['객단가', e.unit != null ? fmt(e.unit, 1) + ' 백만원' : '–'],
-    ['비용', evCost(e) != null ? `<b>${fmt(evCost(e), 1)} 백만원</b>${costRate(e) != null ? ` · 판매 대비 ${fmt(costRate(e), 1)}%` : ''}<div style="font-size:12.5px;color:var(--sub)">${feeSum(e) != null ? `참가비 ${fmt(feeSum(e), 1)} (CE ${fmt(e.costCe || 0, 1)} + DVM ${fmt(e.costDvm || 0, 1)})` : ''}${[['costPromo', '판촉·사은품'], ['costEtc', '기타']].filter(([k]) => e[k] != null).map(([k, l]) => ` · ${l} ${fmt(e[k], 1)}`).join('')}</div>` : '–'],
     ['CAPA', capaOf(e) != null ? `<b>${fmt(capaOf(e))} 백만원</b><span style="font-size:12.5px;color:var(--sub)"> · 세대수 ${fmt(e.hh ?? DB.apts.find(a => a.id === e.aptId)?.hh)} × 5% × 1천만원${e.amt != null ? ` · 판매/CAPA ${fmt(e.amt / capaOf(e) * 100)}%` : ''}</span>` : '–'],
-    ['실판매 마감', e.closeAmt != null ? `${fmt(e.closeAmt)} 백만원${e.closeCnt != null ? ' · ' + fmt(e.closeCnt) + '건' : ''}` : '–'],
+    ['실판매 마감', e.closeAmt != null || e.closeCnt != null ? `${fmt(e.closeAmt)} 백만원${e.closeCnt != null ? ' · ' + fmt(e.closeCnt) + '건' : ''}` : '–'],
     ['DVM', e.dvmAmt != null || e.dvmCnt != null ? `${fmt(e.dvmAmt)} 백만원 · ${fmt(e.dvmCnt)}건` : '–'], ['참여 매장', storesHtml(e.stores)]
   ];
   openSheet(`<h3>${esc(e.name)}</h3><div>${evTags(e)}</div>
     <div class="kv">${kv.map(([k, v]) => `<div>${k}</div><div class="num">${v}</div>`).join('')}</div>
     ${e.note ? `<div class="note">${esc(e.note)}</div>` : ''}
+    <h2 class="sec">${e._done ? '비용' : '예상 비용'} <small>백만원</small></h2><table class="rnd num"><tbody>${[['참가비 CE', e.costCe], ['참가비 DVM', e.costDvm], ['참가비 소계', feeSum(e), 'st'], ['판촉·사은품', e.costPromo], ['기타', e.costEtc], ['비용 합계', evCost(e), 'st tt']].map(([l, v, c]) => `<tr class="${c || ''}"><th class="l">${l}</th><td>${v != null ? fmt(v, 1) : '–'}</td></tr>`).join('')}<tr><th class="l">비용률 (판매 대비)</th><td>${costRate(e) != null ? fmt(costRate(e), 1) + '%' : '–'}</td></tr></tbody></table>
     ${e.shops && e.shops.length ? (() => { const sorted = shopGroup(e.shops).sort((a, b) => (b.a || 0) - (a.a || 0)); const tc = sorted.reduce((t, x) => t + (x.c || 0), 0), ta = sorted.reduce((t, x) => t + (x.a || 0), 0), tsc = sorted.reduce((t, x) => t + (x.sc || 0), 0), tsa = sorted.reduce((t, x) => t + (x.sa || 0), 0);
       return `<h2 class="sec">매장별 실적 <small>${sorted.length}개 매장 · ${fmt(tc)}건 · ${fmt(ta)} 백만원${tsc || tsa ? ` · 구독 ${fmt(tsc)}건 ${fmt(tsa)}` : ''}</small></h2><div class="tblwrap" style="max-height:none"><table class="tbl num">${SHOP_HEAD('<th></th>')}<tbody>${shopRows(sorted, ta, true)}</tbody></table></div>${e.shopNote ? `<div class="note">${esc(e.shopNote)}</div>` : ''}`; })() : (e._done && e.y >= 2026 ? '<div class="note">매장별 실적이 아직 없습니다. PC 편집 모드에서 입력할 수 있습니다.</div>' : '')}
     ${apt ? `<h2 class="sec">입주단지 연결</h2>${aptCard(apt)}` : ''}`);
@@ -1492,15 +1514,28 @@ function openApt(id) {
   const rm = !a.m ? '' : a.m - 2 < 1 ? `${a.y - 1}년 ${12 + a.m - 2}월` : `${a.y}년 ${a.m - 2}월`;
   const mg = a.mg || {};
   const kv = [['입주', `${a.y}년 ${a.m ? a.m + '월' : '(월 미상)'}`], ['지역', `${esc(a.sido)} ${esc(a.sigungu)} ${esc(a.dong)}`], ['유형', esc(a.type)], ['세대수', fmt(a.hh) + '세대'], ...(a._agg.amt ? [['박람회 실적', `판매 ${fmt(a._agg.amt)} / 목표 ${fmt(a._agg.target)} 백만원${a._agg.rate != null ? ` · <b class="rate ${rateCls(a._agg.rate)}">${fmt(a._agg.rate)}%</b>` : ''}`]] : [])];
-  // 비용: 차수별(완료 = 비용, 그 전 = 예상 비용), 여러 건이면 합계
-  const CL = [...repFairs(a).map(e => ({ cha: e.cha || 1, c: e, done: e._done })), ...pendCosts(a).map(f => ({ cha: f.cha, c: f.cost, done: false }))].filter(x => evCost(x.c) != null);
-  const many = CL.length > 1 || repFairs(a).length > 1;
-  const costHtml = CL.length ? CL.map(x => `<div class="cl">${many ? `${x.cha}차 ` : ''}${x.done ? '' : '예상 '}<b>${fmt(evCost(x.c), 1)} 백만원</b>${costRate(x.c) != null ? `, 판매 대비 ${fmt(costRate(x.c), 1)}%` : ''}<small>${COSTK.filter(([k]) => x.c[k] != null).map(([k, l]) => `${l} ${fmt(x.c[k], 1)}`).join(', ')}</small></div>`).join('') + (CL.length > 1 ? `<div class="cl">합계 <b>${fmt(CL.reduce((t, x) => t + evCost(x.c), 0), 1)} 백만원</b></div>` : '') : '–';
-  const mk = [['상태', kindTags(a)], ['비용', costHtml], ['박람회 일정', (mg.fairs || []).filter(f => f.date).map(f => `${f.cha}차 ${esc(f.date)}${f.host ? ' · ' + esc(f.host) : ''}${f.venue ? ' · ' + esc(f.venue) : ''}`).join('<br>') || '–'], ['고객초청행사', esc(mg.invite) || '–'], ['배정점', esc(mg.stores) || '–'], ['공략현황', esc(mg.attack) || '–']];
+  const cp = capaOf({ hh: a.hh });
+  kv.splice(4, 0, ['CAPA', cp != null ? `<b>${fmt(cp)} 백만원</b><small class="sb">세대수 ${fmt(a.hh)} × 5% × 1천만원${a._agg.amt ? `, 판매/CAPA ${fmt(a._agg.amt / cp * 100)}%` : ''}</small>` : '–']);
+  // 차수별 일정·비용·실적 표
+  const R = aptRounds(a), sumOf = (f) => { const v = R.map(f).filter(x => x != null); return v.length ? v.reduce((t, x) => t + x, 0) : null; };
+  const two = R.length > 1, n1 = (v) => v != null ? fmt(v, 1) : '–', n0 = (v) => v != null ? fmt(v) : '–', pc1 = (x, y) => x != null && y ? fmt(x / y * 100, 1) + '%' : '–';
+  const tx = (l, f) => `<tr><th class="l">${l}</th>${R.map(r => `<td class="tx">${f(r) || '–'}</td>`).join('')}${two ? '<td></td>' : ''}</tr>`;
+  const nm = (l, f, F, cls = '') => `<tr class="${cls}"><th class="l">${l}</th>${R.map(r => `<td>${F(f(r))}</td>`).join('')}${two ? `<td class="sum">${F(sumOf(f))}</td>` : ''}</tr>`;
+  const rt = (l, f, g) => `<tr><th class="l">${l}</th>${R.map(r => `<td>${pc1(f(r), g(r))}</td>`).join('')}${two ? `<td class="sum">${pc1(sumOf(r => g(r) && f(r) != null ? f(r) : null), sumOf(r => f(r) != null ? g(r) : null))}</td>` : ''}</tr>`;
+  const amtOf = (r) => r.e?.amt ?? null, grpRow = (l) => `<tr class="gr"><th class="l" colspan="${R.length + (two ? 2 : 1)}">${l}</th></tr>`;
+  const roundHtml = R.length ? `<div class="scrollx"><table class="rnd num"><thead><tr><th></th>${R.map(r => `<th>${kmark(r.done ? 'done' : r.e ? 'conf' : 'none')}${r.cha}차 ${r.done ? '완료' : r.e ? '예정' : '미정'}</th>`).join('')}${two ? '<th>합계</th>' : ''}</tr></thead><tbody>
+    ${tx('일정', r => r.e ? `${String(r.e.y).slice(2)}.${esc(r.e.date)}` : '미정')}${tx('주관사', r => esc((r.e || r.fr).host))}${tx('장소', r => esc((r.e || r.fr).venue))}${tx('참여매장', r => r.e ? (r.e.stores ? esc([...(r.e.stores.dp || []), ...(r.e.stores.dept || [])].join(', ')) : '') : esc(r.fr.stores || ''))}
+    ${grpRow(`비용 <small>백만원${R.some(r => !r.done) ? ', 완료 전은 예상 비용' : ''}</small>`)}
+    ${nm('참가비 CE', r => r.c.costCe ?? null, n1)}${nm('참가비 DVM', r => r.c.costDvm ?? null, n1)}${nm('참가비 소계', r => feeSum(r.c), n1, 'st')}${nm('판촉·사은품', r => r.c.costPromo ?? null, n1)}${nm('기타', r => r.c.costEtc ?? null, n1)}${nm('비용 합계', r => evCost(r.c), n1, 'st tt')}
+    ${grpRow('실적 <small>백만원</small>')}
+    ${nm('목표', r => r.e?.target ?? null, n0)}${nm('판매금액', amtOf, n0, 'st')}${nm('판매건수', r => r.e?.cnt ?? null, n0)}${nm('실판매 마감', r => r.e?.closeAmt ?? null, n0)}${nm('DVM', r => r.e?.dvmAmt ?? null, n0)}${rt('달성률', amtOf, r => r.e?.target ?? null)}${rt('비용률 (판매 대비)', r => evCost(r.c), amtOf)}
+  </tbody></table></div>` : '<div class="empty" style="padding:14px 0">아직 넣은 박람회 일정과 비용이 없어요</div>';
+  const mk = [['상태', kindTags(a)], ['고객초청행사', esc(mg.invite) || '–'], ['배정점', esc(mg.stores) || '–'], ['공략현황', esc(mg.attack) || '–']];
   openSheet(`<h3>${esc(a.name)}</h3><div><span class="tag t-blue">${a.y % 100}년 ${a.m ? a.m + '월 ' : ''}입주</span>${a.flag ? '<span class="tag t-warn">시트 주황 표시</span>' : ''}</div>
     <div class="kv">${kv.map(([k, v]) => `<div>${k}</div><div class="num">${v}</div>`).join('')}</div>
     <h2 class="sec">관리 현황</h2><div class="kv" style="margin-top:0">${mk.map(([k, v]) => `<div>${k}</div><div>${v}</div>`).join('')}</div>
     ${mg.memo ? `<div class="note">${esc(mg.memo)}</div>` : ''}
+    <h2 class="sec">박람회 비용과 실적</h2>${roundHtml}
     <h2 class="sec">박람회 이력 · 일정 <small>${a._ev.length}건</small></h2>
     <div class="list" style="grid-template-columns:1fr">${a._ev.map(evCard).join('') || '<div class="empty" style="padding:14px 0">연결된 박람회가 없습니다</div>'}</div>`);
 }
