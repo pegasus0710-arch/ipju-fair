@@ -538,6 +538,7 @@ body:not(.pc) .mhead{margin:20px 0 8px;border:0;padding:0}
 body:not(.pc) .pagehead h2{font-size:22px}
 body:not(.pc) .ptb{font-size:14px}body:not(.pc) .ptb th,body:not(.pc) .ptb td{padding-left:5px;padding-right:5px}
 @media (prefers-reduced-motion:reduce){.dday .pulse:after,.savepill.busy i{animation:none}}
+.cl+.cl{margin-top:8px}.cl small{display:block;font-size:13px;color:var(--sub)}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--raise);color:var(--ink);font-weight:700;padding:12px 18px;border-radius:6px;font-size:14px;z-index:70;opacity:0;pointer-events:none;transition:.2s;box-shadow:var(--sh-pop);border:2px solid var(--navy)}
 #toast.on{opacity:1}
 @media (min-width:1024px){body.pc #toast{bottom:28px}}
@@ -1491,8 +1492,11 @@ function openApt(id) {
   const rm = !a.m ? '' : a.m - 2 < 1 ? `${a.y - 1}년 ${12 + a.m - 2}월` : `${a.y}년 ${a.m - 2}월`;
   const mg = a.mg || {};
   const kv = [['입주', `${a.y}년 ${a.m ? a.m + '월' : '(월 미상)'}`], ['지역', `${esc(a.sido)} ${esc(a.sigungu)} ${esc(a.dong)}`], ['유형', esc(a.type)], ['세대수', fmt(a.hh) + '세대'], ...(a._agg.amt ? [['박람회 실적', `판매 ${fmt(a._agg.amt)} / 목표 ${fmt(a._agg.target)} 백만원${a._agg.rate != null ? ` · <b class="rate ${rateCls(a._agg.rate)}">${fmt(a._agg.rate)}%</b>` : ''}`]] : [])];
-  const pc0 = pendCosts(a);
-  const mk = [['상태', kindTags(a)], ...(pc0.length ? [['예상 비용', pc0.map(f => `${pc0.length > 1 || f.cha > 1 ? f.cha + '차 ' : ''}<b>${fmt(evCost(f.cost), 1)} 백만원</b><div style="font-size:12.5px;color:var(--sub)">${COSTK.filter(([k]) => f.cost[k] != null).map(([k, l]) => `${l} ${fmt(f.cost[k], 1)}`).join(', ')}</div>`).join('')]] : []), ['박람회 일정', (mg.fairs || []).filter(f => f.date).map(f => `${f.cha}차 ${esc(f.date)}${f.host ? ' · ' + esc(f.host) : ''}${f.venue ? ' · ' + esc(f.venue) : ''}`).join('<br>') || '–'], ['고객초청행사', esc(mg.invite) || '–'], ['배정점', esc(mg.stores) || '–'], ['공략현황', esc(mg.attack) || '–']];
+  // 비용: 차수별(완료 = 비용, 그 전 = 예상 비용), 여러 건이면 합계
+  const CL = [...repFairs(a).map(e => ({ cha: e.cha || 1, c: e, done: e._done })), ...pendCosts(a).map(f => ({ cha: f.cha, c: f.cost, done: false }))].filter(x => evCost(x.c) != null);
+  const many = CL.length > 1 || repFairs(a).length > 1;
+  const costHtml = CL.length ? CL.map(x => `<div class="cl">${many ? `${x.cha}차 ` : ''}${x.done ? '' : '예상 '}<b>${fmt(evCost(x.c), 1)} 백만원</b>${costRate(x.c) != null ? `, 판매 대비 ${fmt(costRate(x.c), 1)}%` : ''}<small>${COSTK.filter(([k]) => x.c[k] != null).map(([k, l]) => `${l} ${fmt(x.c[k], 1)}`).join(', ')}</small></div>`).join('') + (CL.length > 1 ? `<div class="cl">합계 <b>${fmt(CL.reduce((t, x) => t + evCost(x.c), 0), 1)} 백만원</b></div>` : '') : '–';
+  const mk = [['상태', kindTags(a)], ['비용', costHtml], ['박람회 일정', (mg.fairs || []).filter(f => f.date).map(f => `${f.cha}차 ${esc(f.date)}${f.host ? ' · ' + esc(f.host) : ''}${f.venue ? ' · ' + esc(f.venue) : ''}`).join('<br>') || '–'], ['고객초청행사', esc(mg.invite) || '–'], ['배정점', esc(mg.stores) || '–'], ['공략현황', esc(mg.attack) || '–']];
   openSheet(`<h3>${esc(a.name)}</h3><div><span class="tag t-blue">${a.y % 100}년 ${a.m ? a.m + '월 ' : ''}입주</span>${a.flag ? '<span class="tag t-warn">시트 주황 표시</span>' : ''}</div>
     <div class="kv">${kv.map(([k, v]) => `<div>${k}</div><div class="num">${v}</div>`).join('')}</div>
     <h2 class="sec">관리 현황</h2><div class="kv" style="margin-top:0">${mk.map(([k, v]) => `<div>${k}</div><div>${v}</div>`).join('')}</div>
