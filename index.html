@@ -512,6 +512,52 @@ body.locked #inst,body.pc #inst{bottom:24px}
 #fairBox .fpast .fcost{background:transparent}
 #fairBox .fpast .fcost input{background:var(--paper)}
 #fairBox .fpast .fcost label span,#fairBox .frow .fcost label span{font-size:11px}
+.rsheet{background:var(--paper);border-radius:8px;box-shadow:var(--sh-paper);padding:22px 22px 16px;position:relative}
+.rsheet.cap{width:max-content;min-width:1340px;box-shadow:none;border-radius:0;padding:30px 32px 22px}
+.rsheet.cap .rwrap{overflow:visible}
+.rsheet.cap .rnav{visibility:hidden}
+.rhead{display:flex;align-items:center;justify-content:center;gap:18px;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+.rhead h3{margin:0;font:800 24px var(--head);color:var(--ink);letter-spacing:-.02em}
+.rhead h3 span{font:600 13px var(--body, inherit);color:var(--sub);margin-left:6px;letter-spacing:0}
+.rnav{width:38px;height:38px;border-radius:10px;border:0;background:var(--raise2);box-shadow:var(--sh-raise2);color:var(--red);font-size:15px;cursor:pointer}
+.rnav:disabled{opacity:.3;cursor:default}
+.rttl{font:800 15px var(--head);color:var(--ink);margin:20px 0 8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.rttl small{font-weight:400;font-size:12px;color:var(--mute)}
+.rwrap{overflow-x:auto}
+.rtbl{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.rtbl th,.rtbl td{padding:8px 9px;text-align:right;white-space:nowrap;border:1px solid #ddd5c6}
+.rtbl th{background:#efe9dd;font-weight:700;font-size:12.5px;color:var(--ink)}
+.rtbl th.l,.rtbl td.l{text-align:left}
+.rtbl th small.u{display:block;font:400 10.5px var(--mono);color:var(--mute)}
+.rtbl .tot{background:#f6f1e7;font-weight:800}
+.rtbl thead .tot{background:#e6dfcf}
+.rmat tbody th{background:#f6f1e7;min-width:92px}
+.rmat tbody th.rg{min-width:44px;font-weight:600;font-size:12px;color:var(--sub);background:#faf6ee}
+.rmat tr.msum td,.rmat tr.msum th.rg{font-weight:800;border-top:2px solid var(--ink)}
+.rmat tr.msum th.rg{color:var(--ink);background:#f1ebdf}
+.rmat tr.msum td{background:#fbf8f2}
+.rmat tr.mreg td{color:var(--sub);font-size:12.5px;padding-top:5px;padding-bottom:5px}
+.rmat tr.mreg td.qt,.rmat tr.mreg td.tot{color:var(--ink)}
+.rmat tbody th[rowspan]{vertical-align:middle;border-top:2px solid var(--ink)}
+.rmat td{min-width:52px}
+.rmat .cn{font-size:.86em;color:var(--sub);margin-left:3px;font-weight:600}
+.rdet td.nm{font-weight:700;white-space:normal;min-width:180px;max-width:280px}
+.rdet th.grp{text-align:center;border-bottom:1px solid #ddd5c6}
+.rdet tr.gstart td{border-top:1.5px solid #cfc6b4}
+.rdet tr.mstart td{border-top:2px solid var(--ink)}
+.rdet td.mon{text-align:center;vertical-align:middle;background:#f6f1e7;font:800 15px var(--head);color:var(--ink);min-width:62px}
+.rdet td.mon small{display:block;font:400 11px var(--body, inherit);color:var(--mute);margin-top:2px}
+.rdet th.mon{text-align:center}
+.rtbl .qt{background:#e9e2d3;font-weight:800}
+.rtbl thead .qt{background:#ddd4c2}
+.rdet tr.qrow td{background:#e9e2d3;font-weight:800;border-top:1.5px solid var(--ink)}
+.rdet tfoot td{background:#efe9dd;font-weight:800;border-top:2px solid var(--ink)}
+.rtbl .mute{color:var(--mute)}
+.rtbl .cha{display:inline-block;font-size:11px;padding:1px 5px;border-radius:4px;background:var(--navy);color:#fff;margin-right:5px}
+.rfoot{margin-top:12px;text-align:right;font:400 11.5px var(--mono);color:var(--mute)}
+body:not(.pc) .rsheet{padding:14px 12px 12px;margin:0 -4px}
+body:not(.pc) .rhead h3{font-size:20px}
+body:not(.pc) .rhead h3 span{display:block;margin:2px 0 0;text-align:center}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--raise);color:var(--ink);font-weight:700;padding:12px 18px;border-radius:12px;font-size:14px;z-index:70;opacity:0;pointer-events:none;transition:.2s;box-shadow:var(--sh-pop);border:2px solid var(--navy)}
 #toast.on{opacity:1}
 @media (min-width:1024px){body.pc #toast{bottom:28px}}
@@ -754,9 +800,10 @@ const ICON = {
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>',
   list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
   plan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  rep: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>',
   apt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 21V5l8-3v19M12 21h8V9l-8-3"/><path d="M8 8h.01M8 12h.01M8 16h.01M16 12h.01M16 16h.01"/></svg>'
 };
-const TABS = [['home', '요약'], ['list', '박람회 실적'], ['plan', '일정'], ['apt', '입주단지 관리']];
+const TABS = [['home', '요약'], ['list', '박람회 실적'], ['plan', '일정'], ['apt', '입주단지 관리'], ['rep', '요약표']];
 function renderTabs() {
   const pc = document.body.classList.contains('pc');
   $('#tabs').innerHTML = (pc ? `<div class="brand side-only"><span class="mbadge" style="flex-basis:44px;height:44px;border-radius:13px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 21V5l8-3v19M12 21h8V9l-8-3"/><path d="M8 8h.01M8 12h.01M8 16h.01M16 12h.01M16 16h.01"/></svg></span><div><b>충청 입주박람회 관리</b><small>${esc(DB.meta.updated)} 기준 · 백만원</small></div></div>` : '')
@@ -792,14 +839,15 @@ function render() {
   renderTabs();
   const pc = document.body.classList.contains('pc');
   const v = $('#view');
-  v.innerHTML = ({ home: vHome, list: pc ? vListPC : vList, plan: vPlan, apt: pc ? vAptPC : vApt })[S.tab]();
+  v.innerHTML = ({ home: vHome, list: pc ? vListPC : vList, plan: vPlan, apt: pc ? vAptPC : vApt, rep: vRep })[S.tab]();
   bind(v);
+  if (S.tab === 'rep') bindRep(v);
 }
 // 검색 입력 중: 입력칸은 그대로 두고 나머지만 다시 그림 (한글 조합 유지)
 function liveRender(input) {
   const v = $('#view'), pc = document.body.classList.contains('pc');
   const tmp = document.createElement('div');
-  tmp.innerHTML = ({ home: vHome, list: pc ? vListPC : vList, plan: vPlan, apt: pc ? vAptPC : vApt })[S.tab]();
+  tmp.innerHTML = ({ home: vHome, list: pc ? vListPC : vList, plan: vPlan, apt: pc ? vAptPC : vApt, rep: vRep })[S.tab]();
   const patch = (live, fresh) => {
     const lk = [...live.children], fk = [...fresh.children];
     const i = lk.findIndex(c => c === input || c.contains(input));
@@ -1136,6 +1184,114 @@ function monthGrid(base) {
   const cells = per.map(x => `<button class="mb ${S.aptMonth === x.m ? 'on' : ''} ${x.n ? '' : 'zero'}" data-am="${x.m}" title="${x.m}월 · ${x.n}${fair ? '회' : '개 단지'} · ${fmt(x.hh)}세대">
       <span class="n">${x.n || ''}</span><span class="bw"><span class="bf" style="height:${x.hh / mx * 100}%"></span></span><span class="hh"><b class="full">${x.hh ? fmt(x.hh) : ''}</b><b class="sh">${x.hh ? short(x.hh) : ''}</b></span><span class="mm">${x.m}월</span></button>`).join('');
   return `<div class="mpanel">${toggle}<div class="mlegend"><span><b class="nb">3</b> ${fair ? '박람회 횟수' : '입주 단지 수'}</span><span><i></i>세대수</span>${unk ? `<span class="warn">입주월 미상 ${unk}개</span>` : ''}</div><div class="mbars">${cells}</div></div>`;
+}
+/* ---------- 요약표 (연도별 월 집계 + 세부 내역, 이미지 출력) ---------- */
+const regionOf = (a) => { const t = String(a.sido || a.region || ''); return /대전|세종/.test(t) ? '대전' : /충청남도|충남/.test(t) ? '충남' : /충청북도|충북/.test(t) ? '충북' : '기타'; };
+const repFairs = (a) => a._ev.filter(e => e.tag !== '사전점검').sort((x, y) => x._s - y._s);
+function repYears() { const ys = new Set(DB.apts.map(a => a.y)); DB.events.forEach(e => { if (e.aptId || e.fromApt) ys.add(e.y); }); return [...ys].filter(Boolean).sort(); }
+function repData() {
+  const Y = S.rYear, fair = S.rBasis === 'fair';
+  // 행: 단지 × 박람회 차수 (박람회가 없으면 1행)
+  const rows = [];
+  DB.apts.forEach(a => {
+    const F = repFairs(a);
+    if (fair) F.filter(e => e.y === Y).forEach(e => rows.push({ a, e, m: e.m }));
+    else if (a.y === Y) (F.length ? F : [null]).forEach(e => rows.push({ a, e, m: a.m || 0 }));
+  });
+  const first = (a) => repFairs(a)[0]?._s || 9e15;
+  rows.sort(fair ? (x, y) => x.m - y.m || x.e._s - y.e._s || x.a.name.localeCompare(y.a.name)
+    : (x, y) => (x.m || 99) - (y.m || 99) || first(x.a) - first(y.a) || x.a.name.localeCompare(y.a.name) || (x.e?._s || 0) - (y.e?._s || 0));
+  return rows;
+}
+function vRep() {
+  const ys = repYears();
+  if (!S.rYear || !ys.includes(S.rYear)) { const t = TODAY.getFullYear() + (TODAY.getMonth() >= 9 ? 1 : 0); S.rYear = ys.includes(t) ? t : ys[ys.length - 1]; }
+  if (!S.rBasis) S.rBasis = 'move';
+  const fair = S.rBasis === 'fair', Y = S.rYear, rows = repData();
+  const i = ys.indexOf(Y);
+  // 월 집계
+  const aggOf = (R) => {
+    const M = Array.from({ length: 13 }, () => ({ apts: new Set(), fApts: new Set(), hh: 0, capa: 0, fairs: 0, done: 0, amt: 0, cost: 0, costN: 0 }));
+    R.forEach(r => { const c = M[r.m] || M[0];
+      if (!c.apts.has(r.a)) { c.apts.add(r.a); c.hh += r.a.hh || 0; c.capa += capaOf({ hh: r.a.hh }) || 0; }
+      if (r.e) { c.fApts.add(r.a); c.fairs++; if (r.e._done) c.done++; c.amt += r.e.amt || 0; const k = evCost(r.e); if (k != null) { c.cost += k; c.costN++; } } });
+    const merge = (list) => { const t = list.reduce((t, c) => { c.apts.forEach(a => t.apts.add(a)); c.fApts.forEach(a => t.fApts.add(a)); ['fairs', 'done', 'amt', 'cost', 'costN'].forEach(k => t[k] += c[k]); return t; }, { apts: new Set(), fApts: new Set(), fairs: 0, done: 0, amt: 0, cost: 0, costN: 0 });
+      t.hh = [...t.apts].reduce((x, a) => x + (a.hh || 0), 0); t.capa = [...t.apts].reduce((x, a) => x + (capaOf({ hh: a.hh }) || 0), 0); return t; };
+    return { M, Q: [1, 2, 3, 4].map(q => merge(M.slice(q * 3 - 2, q * 3 + 1))), T: merge(M) };
+  };
+  const ALL = aggOf(rows), { M, Q, T } = ALL;
+  const RG = ['대전', '충남', '충북', '기타'].map(g => ({ g, A: aggOf(rows.filter(r => regionOf(r.a) === g)) })).filter(x => x.g !== '기타' || x.A.T.apts.size);
+  const unk = M[0].apts.size;
+  const cols = [...Array(12).keys()].map(k => k + 1);
+  const cell = (v, d = 0) => v ? fmt(v, d) : '';
+  const fc = (c, f, d) => { const v = f(c); return typeof v === 'string' ? v : cell(v, d); };
+  const row1 = (th, cls, A, f, d) => `<tr class="${cls}">${th}${cols.map(m => `<td>${fc(A.M[m], f, d)}</td>${m % 3 ? '' : `<td class="qt">${fc(A.Q[m / 3 - 1], f, d)}</td>`}`).join('')}${unk ? `<td>${fc(A.M[0], f, d)}</td>` : ''}<td class="tot">${fc(A.T, f, d)}</td></tr>`;
+  const hhN = (c) => c.hh ? `${fmt(c.hh)}<span class="cn">(${c.apts.size})</span>` : '';
+  const fhN = (c) => { const h = [...c.fApts].reduce((t, a) => t + (a.hh || 0), 0); return c.fApts.size ? `${fmt(h)}<span class="cn">(${c.fApts.size})</span>` : ''; };
+  const line = (label, unit, f, d) => row1(`<th class="l" scope="row" rowspan="${RG.length + 1}">${label}${unit ? `<small class="u">${unit}</small>` : ''}</th><th class="l rg">계</th>`, 'msum', ALL, f, d)
+    + RG.map(x => row1(`<th class="l rg">${x.g}</th>`, 'mreg', x.A, f, d)).join('');
+  const matrix = `<table class="rtbl rmat"><thead><tr><th class="l" colspan="2">구분</th>${cols.map(m => `<th>${m}월</th>${m % 3 ? '' : `<th class="qt">${m / 3}분기</th>`}`).join('')}${unk ? '<th>미정</th>' : ''}<th class="tot">합계</th></tr></thead><tbody>
+    ${line('입주 세대수', '세대 (단지 수)', hhN)}
+    ${line('박람회 진행', '세대 (단지 수)', fhN)}
+    ${line('CAPA', '백만', c => c.capa)}
+    ${line('판매 실적', '백만', c => c.amt)}
+    ${line('비용', '백만', c => c.costN ? c.cost : 0, 1)}
+  </tbody></table>`;
+  // 세부 내역 (단지별 행 묶음)
+  const grp = []; rows.forEach(r => { const g = grp[grp.length - 1]; if (g && g.a === r.a && g.m === r.m) g.list.push(r.e); else grp.push({ a: r.a, m: r.m, list: [r.e] }); });
+  const multi = (a) => repFairs(a).length > 1;
+  const qOf = (m) => m ? Math.ceil(m / 3) : 0;
+  const qRow = (q) => { const R = rows.filter(r => qOf(r.m) === q), A = [...new Set(R.map(r => r.a))], E = R.map(r => r.e).filter(Boolean), C = E.filter(e => evCost(e) != null);
+    return `<tr class="qrow"><td class="l" colspan="2">${q}분기 소계 · ${A.length}개 단지</td><td>${fmt(A.reduce((t, a) => t + (a.hh || 0), 0))}</td><td></td><td>${cell(A.reduce((t, a) => t + (capaOf({ hh: a.hh }) || 0), 0))}</td><td class="l" colspan="3">박람회 ${E.length}회${E.filter(e => e._done).length ? ` · 완료 ${E.filter(e => e._done).length}회` : ''}</td><td>${C.length ? fmt(C.reduce((t, e) => t + evCost(e), 0), 1) : ''}</td><td>${cell(E.reduce((t, e) => t + (e.amt || 0), 0))}</td></tr>`; };
+  const mCnt = {}; rows.forEach(r => mCnt[r.m] = (mCnt[r.m] || 0) + 1); const mSeen = {};
+  const det = grp.map(g => g.list.map((e, j) => {
+    const span = j ? '' : ` rowspan="${g.list.length}"`, a = g.a, c = e ? evCost(e) : null;
+    const mFirst = !mSeen[g.m]; mSeen[g.m] = 1;
+    const mon = mFirst ? `<td class="mon" rowspan="${mCnt[g.m]}">${g.m ? g.m + '월' : '미정'}<small>${(() => { const A = new Set(rows.filter(r => r.m === g.m).map(r => r.a)); return `${A.size}개 단지`; })()}</small></td>` : '';
+    return `<tr class="${j ? '' : 'gstart'}${mFirst ? ' mstart' : ''}">${mon}${j ? '' : `<td class="l nm"${span}>${esc(a.name)}</td><td${span}>${fmt(a.hh)}</td><td${span}>${a.m ? `${String(a.y).slice(2)}.${String(a.m).padStart(2, '0')}` : `${String(a.y).slice(2)}년`}</td><td${span}>${cell(capaOf({ hh: a.hh }))}</td>`}
+      <td class="l">${e ? `${multi(a) ? `<b class="cha">${e.cha || 1}차</b>` : ''}${String(e.y).slice(2)}.${esc(e.date || '')}` : '<span class="mute">미정</span>'}</td>
+      <td class="l">${e ? esc(e.host || '') : ''}</td><td class="l">${e ? esc(e.venue || '') : ''}</td>
+      <td>${c != null ? fmt(c, 1) : ''}</td><td>${e && e.amt != null ? `<b>${fmt(e.amt)}</b>` : e && !e._done ? '<span class="mute">예정</span>' : ''}</td></tr>`; }).join('')
+    + ((gi) => { const q = qOf(g.m), nx = grp[gi + 1]; return q && (!nx || qOf(nx.m) !== q) ? qRow(q) : ''; })(grp.indexOf(g))).join('');
+  const detail = `<table class="rtbl rdet"><thead><tr><th rowspan="2" class="mon">${fair ? '박람회' : '입주'}월</th><th class="l" rowspan="2">아파트명</th><th rowspan="2">세대수</th><th rowspan="2">입주</th><th rowspan="2">CAPA<small class="u">백만</small></th><th class="l grp" colspan="4">박람회</th><th rowspan="2">판매 실적<small class="u">백만</small></th></tr>
+    <tr><th class="l">일자</th><th class="l">주관사</th><th class="l">장소</th><th>비용<small class="u">백만</small></th></tr></thead>
+    <tbody>${det || `<tr><td colspan="10" class="l mute" style="text-align:center;padding:24px">${Y}년 ${fair ? '박람회' : '입주 단지'}가 없어요</td></tr>`}</tbody>
+    ${grp.length ? `<tfoot><tr><td class="l" colspan="2">합계 · ${T.apts.size}개 단지</td><td>${fmt(T.hh)}</td><td></td><td>${cell(T.capa)}</td><td class="l" colspan="3">박람회 ${T.fairs}회${T.done ? ` · 완료 ${T.done}회` : ''}</td><td>${T.costN ? fmt(T.cost, 1) : ''}</td><td>${cell(T.amt)}</td></tr></tfoot>` : ''}</table>`;
+  return `<div class="pagehead"><div><h2>요약표</h2><p>연도별 월 집계와 단지별 세부 내역 · 단위 백만원 · CAPA = 세대수 × 5% × 1천만원</p></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="mbasis"><button class="${fair ? '' : 'on'}" data-rb="move">입주월 기준</button><button class="${fair ? 'on' : ''}" data-rb="fair">박람회월 기준</button></div>
+      <button class="btn pri" id="repImg">이미지 저장</button></div></div>
+    <div class="rsheet" id="rsheet">
+      <div class="rhead"><button class="rnav" data-ry="${ys[i - 1] || ''}" ${i > 0 ? '' : 'disabled'} aria-label="이전 연도">◀</button><h3>${Y}년 <span>${fair ? '박람회월 기준' : '입주월 기준'}</span></h3><button class="rnav" data-ry="${ys[i + 1] || ''}" ${i < ys.length - 1 ? '' : 'disabled'} aria-label="다음 연도">▶</button></div>
+      <div class="rttl">월별 요약</div>
+      <div class="rwrap">${matrix}</div>
+      <div class="rttl">세부 내역 <small>${fair ? '박람회 일자순' : '입주월순'} · 박람회가 2회 이상이면 차수별로 나눠 적어요</small></div>
+      <div class="rwrap">${detail}</div>
+      <div class="rfoot">충청영업팀 입주박람회 관리 · ${TODAY.getFullYear()}.${String(TODAY.getMonth() + 1).padStart(2, '0')}.${String(TODAY.getDate()).padStart(2, '0')} 기준</div>
+    </div>`;
+}
+function bindRep(v) {
+  $$('[data-rb]', v).forEach(b => b.onclick = () => { S.rBasis = b.dataset.rb; render(); });
+  $$('[data-ry]', v).forEach(b => b.onclick = () => { if (b.dataset.ry) { S.rYear = +b.dataset.ry; render(); } });
+  const ib = $('#repImg', v); if (ib) ib.onclick = () => repImage(ib);
+}
+function loadScript(src) { return new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`) && window.html2canvas) return ok(); const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = () => no(new Error('라이브러리를 불러오지 못했어요')); document.head.appendChild(t); }); }
+async function repImage(btn) {
+  const old = btn.textContent; btn.disabled = true; btn.textContent = '만드는 중…';
+  try {
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    if (document.fonts?.ready) await document.fonts.ready;
+    const el = $('#rsheet');
+    const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#fffdf8', windowWidth: 2200, useCORS: true,
+      onclone: (doc) => { const c = doc.getElementById('rsheet'); c.classList.add('cap'); } });
+    const name = `입주박람회_요약표_${S.rYear}_${S.rBasis === 'fair' ? '박람회월' : '입주월'}.png`;
+    canvas.toBlob(async (blob) => {
+      const file = new File([blob], name, { type: 'image/png' });
+      if (!document.body.classList.contains('pc') && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      toast('이미지를 저장했어요');
+    }, 'image/png');
+  } catch (e) { toast('이미지 저장 실패 · ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = old; }
 }
 function monthGridOld(base) {
   const unk = base.filter(a => !a.m);
