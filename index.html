@@ -65,7 +65,7 @@ header.top small{color:var(--mute);font-size:12.5px;font-family:var(--mono);lett
 .ghost{background:var(--raise2);border:0;border-radius:10px;height:36px;padding:0 12px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:var(--sh-raise2)}
 .ghost:active{box-shadow:var(--sh-press);background:var(--press)}
 main{max-width:1080px;margin:0 auto;padding:16px 16px calc(92px + env(safe-area-inset-bottom))}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--paper);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,auto);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--paper);border-top:1px solid var(--line);display:grid;grid-auto-flow:column;grid-auto-columns:auto;padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button[data-t]{border:0;border-top:4px solid transparent;background:none;height:60px;padding:0 2px 4px;font:650 14px var(--head);color:var(--sub);cursor:pointer;white-space:nowrap}
 nav.tabs button[data-t].on{color:var(--ink);font-weight:800;border-top-color:var(--navy)}
 .side-only{display:none}
@@ -586,6 +586,7 @@ body:not(.pc) .ptb{font-size:14px}body:not(.pc) .ptb th,body:not(.pc) .ptb td{pa
 .y-t .l{text-align:left}.y-t .c{text-align:center}.y-t .y-m{font-weight:800;font-size:12.5pt;text-align:center;background:#f3f7f7;border-right:.2mm solid #cfd9db;border-bottom:.45mm solid #14252b;vertical-align:top;padding:2mm 0 0;white-space:nowrap;letter-spacing:-.03em}
 .y-t .y-n{font-weight:750;font-size:calc(10pt*var(--u));letter-spacing:-.03em}.y-t small{font-size:.86em;color:#4f6067;font-weight:400}.y-t .w{white-space:nowrap}.y-t .y-d{font-size:.95em;letter-spacing:-.035em}.y-t .y-dd{font-size:.84em}.y-t .y-g{border-left:.35mm solid #9fb0b5}
 .y-t .y-s td{background:#e1ebec;font-weight:750;border-bottom:.45mm solid #14252b}.y-t .y-e td+td{color:#5f7077;text-align:left}.y-t .y-z td{background:#0f5a63;color:#fff;border-color:#3c7a82;border-bottom:0}.y-t .y-z s,.y-t .y-z i{color:#cfe2e4}
+.repsw{display:flex;align-items:center;gap:10px;margin:18px 0 8px auto;border:0;background:none;color:var(--sub);font:inherit;font-size:13.5px;padding:8px 0;cursor:pointer}.repsw i{width:38px;height:22px;border-radius:11px;background:#a9b7bb;position:relative;transition:background .15s}.repsw i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}.repsw.on i{background:var(--navy)}.repsw.on i::after{transform:translateX(16px)}
 #a3print{display:none}
 @media print{body.a3p>*:not(#a3print){display:none!important}body.a3p{background:#fff;margin:0;padding:0}body.a3p #a3print{display:block}#a3print .a3pg{width:420mm;height:296.5mm;overflow:hidden;break-after:page}#a3print .a3pg:last-child{break-after:auto}}
 @media (max-width:1023px){nav.tabs button[data-t]{font-size:13px;letter-spacing:-.04em}.a3btn .btn{flex:1}}
@@ -864,10 +865,14 @@ const sidoS = (s) => ({'대전광역시': '대전', '충청북도': '충북', '�
 
 /* ---------- nav ---------- */
 const TABS = [['home', '현황'], ['apt', '입주단지'], ['plan', '일정'], ['list', '실적'], ['rep', '보고표'], ['a3', 'A3 보고표']];
+// 보고표 두 탭은 기본으로 숨긴다. 현황 맨 아래 스위치를 켠 기기에서만 보인다
+const HIDE = ['rep', 'a3'];
+let REPON = false; try { REPON = localStorage.getItem('ipju_rep_tabs') === '1'; } catch (e) {}
+const tabsNow = () => TABS.filter(([k]) => REPON || !HIDE.includes(k));
 function renderTabs() {
   const pc = document.body.classList.contains('pc');
   $('#tabs').innerHTML = (pc ? '<div class="brand side-only">충청 입주박람회</div>' : '')
-    + TABS.map(([k, l]) => `<button data-t="${k}" class="${S.tab === k ? 'on' : ''}"${S.tab === k ? ' aria-current="page"' : ''}>${l}</button>`).join('')
+    + tabsNow().map(([k, l]) => `<button data-t="${k}" class="${S.tab === k ? 'on' : ''}"${S.tab === k ? ' aria-current="page"' : ''}>${l}</button>`).join('')
     + (pc ? `<div class="navr">
         ${S.dirty.size ? `<span class="unsaved">${repoInfo().token ? '저장 중이거나 실패한 변경' : '저장 안 된 변경'} ${S.dirty.size}건 <button class="btn sm" id="saveGh">${repoInfo().token ? '다시 저장' : 'GitHub에 저장'}</button><button class="btn sm" id="saveFile">파일 받기</button></span>` : ''}
         ${savePill()}
@@ -896,6 +901,7 @@ function render() {
   const v = $('#view');
   v.innerHTML = ({ home: vHome, list: pc ? vListPC : vList, plan: vPlan, apt: pc ? vAptPC : vApt, rep: vRep, a3: vA3 })[S.tab]();
   bind(v);
+  const rs = $('#repSw', v); if (rs) rs.onclick = () => { REPON = !REPON; try { localStorage.setItem('ipju_rep_tabs', REPON ? '1' : '0'); } catch (e) {} render(); toast(REPON ? '이 기기에서 보고표 메뉴를 켰어요' : '보고표 메뉴를 숨겼어요'); $('#repSw')?.focus({ preventScroll: true }); };
   if (S.tab === 'rep') bindRep(v);
   if (S.tab === 'a3') bindA3(v);
 }
@@ -1105,7 +1111,8 @@ function vHome() {
     <div class="facts">${fact('판매', fmt(a.amt), '백만')}${fact('', fmt(a.cnt), '건')}${fact('박람회', fmt(a.n), '회')}${fact('객단가', fmt(a.unit, 1), '백만')}${fact('세대당', fmt(a.hh ? a.amt / a.hh * 100 : null, 1), '만원')}${fact('실판매 마감', fmt(a.closeAmt), '백만')}${fact('DVM', fmt(a.dvmAmt), '백만')}</div></div>
   <div class="g2 b">${hostHtml}${shopHtml}</div>
   ${hostHtml || shopHtml ? '' : `<div class="empty">${S.year}년은 주관사와 매장별 실적이 아직 없어요. 실적에서 박람회를 눌러 입력하면 나와요.</div>`}
-  <div class="foot">판매금액은 본사전산 기준 부가세별도, 실판매 마감은 부가세포함이에요. 입주 세대와 단지는 입주년도, 나머지는 박람회를 연 해 기준이에요.</div>`;
+  <div class="foot">판매금액은 본사전산 기준 부가세별도, 실판매 마감은 부가세포함이에요. 입주 세대와 단지는 입주년도, 나머지는 박람회를 연 해 기준이에요.</div>
+  <button class="repsw ${REPON ? 'on' : ''}" id="repSw" role="switch" aria-checked="${REPON}"><span>보고표 메뉴 보이기</span><i></i></button>`;
 }
 /* ---------- 단지 그림: 건물 하나 = 단지 하나, 높이 = 세대수 ---------- */
 const KIND = { done: '완료', conf: '예정', none: '미정', talk: '협의중', hold: '보류' };
