@@ -577,8 +577,17 @@ body:not(.pc) .ptb{font-size:14px}body:not(.pc) .ptb th,body:not(.pc) .ptb td{pa
 .a3s .z-c h3{font-weight:800;font-size:calc(8.9pt*var(--u));line-height:1.17;letter-spacing:-.035em;overflow-wrap:anywhere;min-height:calc(6.8mm*var(--u));display:flex;align-items:center}
 .z-b{font-size:calc(7.6pt*var(--u));line-height:calc(3.04mm*var(--u));border-top:.2mm solid #14252b;margin-top:calc(.7mm*var(--u))!important;padding-top:calc(.5mm*var(--u))}
 .z-w{display:flex;justify-content:space-between;white-space:nowrap;letter-spacing:-.03em}.z-t{color:#4f6067;padding-right:.6mm}.z-w.z-s{border-top:.2mm solid #d8e0e2;margin-top:calc(.4mm*var(--u))!important;padding-top:calc(.4mm*var(--u))}.z-s b{letter-spacing:-.055em}
+.a3seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.a3seg button{border:0;background:var(--paper);color:var(--ink);font:inherit;font-size:14.5px;font-weight:650;padding:9px 14px;cursor:pointer;white-space:nowrap}.a3seg button+button{border-left:1px solid var(--line)}.a3seg button.on{background:var(--navy);color:#fff}
+.y-b{flex:1;min-height:0;margin-top:2.2mm;overflow:hidden}
+.y-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:calc(8.8pt*var(--u));line-height:1.28}
+.y-t th,.y-t td{padding:calc(.75mm*var(--u)) 1mm;border-bottom:.2mm solid #d3dcde;border-right:.2mm solid #e3e9ea;text-align:right;vertical-align:middle;font-weight:400;overflow-wrap:anywhere}
+.y-t tr>*:last-child{border-right:0}.y-t td.n,.y-t .y-s td{white-space:nowrap;overflow-wrap:normal;letter-spacing:-.02em;font-size:calc(8.8pt*min(var(--u),1.06))}
+.y-t thead th{background:#0f3f47;color:#fff;font-weight:700;font-size:8.4pt;text-align:center;padding:.9mm .5mm;border-color:#3c666d;white-space:nowrap}
+.y-t .l{text-align:left}.y-t .c{text-align:center}.y-t .y-m{font-weight:800;font-size:12.5pt;text-align:center;background:#f3f7f7;border-right:.2mm solid #cfd9db;border-bottom:.45mm solid #14252b;vertical-align:top;padding:2mm 0 0;white-space:nowrap;letter-spacing:-.03em}
+.y-t .y-n{font-weight:750;font-size:calc(10pt*var(--u));letter-spacing:-.03em}.y-t small{font-size:.86em;color:#4f6067;font-weight:400}.y-t .w{white-space:nowrap}.y-t .y-d{font-size:.95em;letter-spacing:-.035em}.y-t .y-dd{font-size:.84em}.y-t .y-g{border-left:.35mm solid #9fb0b5}
+.y-t .y-s td{background:#e1ebec;font-weight:750;border-bottom:.45mm solid #14252b}.y-t .y-e td+td{color:#5f7077;text-align:left}.y-t .y-z td{background:#0f5a63;color:#fff;border-color:#3c7a82;border-bottom:0}.y-t .y-z s,.y-t .y-z i{color:#cfe2e4}
 #a3print{display:none}
-@media print{body.a3p>*:not(#a3print){display:none!important}body.a3p{background:#fff;margin:0;padding:0}body.a3p #a3print{display:block;width:420mm;height:296.5mm;overflow:hidden}}
+@media print{body.a3p>*:not(#a3print){display:none!important}body.a3p{background:#fff;margin:0;padding:0}body.a3p #a3print{display:block}#a3print .a3pg{width:420mm;height:296.5mm;overflow:hidden;break-after:page}#a3print .a3pg:last-child{break-after:auto}}
 @media (max-width:1023px){nav.tabs button[data-t]{font-size:13px;letter-spacing:-.04em}.a3btn .btn{flex:1}}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--raise);color:var(--ink);font-weight:700;padding:12px 18px;border-radius:6px;font-size:14px;z-index:70;opacity:0;pointer-events:none;transition:.2s;box-shadow:var(--sh-pop);border:2px solid var(--navy)}
 #toast.on{opacity:1}
@@ -1370,9 +1379,17 @@ async function repImage(btn) {
 }
 /* ---------- A3 보고표: 가로 A3 한 장에 1년치 (월별 지역 집계 + 단지 카드) ---------- */
 function vA3() {
-  const ys = repYears();
+  const ys = repYears(), Q = S.a3Q || 0;
   if (!S.a3Year || !ys.includes(S.a3Year)) { const t = TODAY.getFullYear() + (TODAY.getMonth() >= 9 ? 1 : 0); S.a3Year = ys.includes(t) ? t : ys[ys.length - 1]; }
-  const Y = S.a3Year, yi = ys.indexOf(Y), A = DB.apts.filter(a => a.y === Y).sort(aptSortFn), FM = aggFair(repFairRows(Y)).M;
+  const Y = S.a3Year, yi = ys.indexOf(Y), sheet = Q ? a3Quarter(Y, Q) : a3YearSheet(Y);
+  return `<div class="pagehead a3head"><div class="skh"><button class="ynav" data-a3="${ys[yi - 1] || ''}" ${yi > 0 ? '' : 'disabled'} aria-label="이전 연도">◀</button><h2>${Y}년</h2><button class="ynav" data-a3="${ys[yi + 1] || ''}" ${yi < ys.length - 1 ? '' : 'disabled'} aria-label="다음 연도">▶</button>
+    <div class="a3seg" role="group" aria-label="연간 또는 분기 선택">${['연간', '1분기', '2분기', '3분기', '4분기'].map((t, i) => `<button data-aq="${i}" class="${i === Q ? 'on' : ''}" aria-pressed="${i === Q}">${t}</button>`).join('')}</div></div>
+    <div class="a3btn">${Q ? '<button class="btn" id="a3PrintQ">1~4분기 모두 인쇄</button>' : ''}<button class="btn" id="a3Print">A3 인쇄</button><button class="btn pri" id="a3Img">A3 이미지 저장</button></div></div>
+    <div class="a3view" id="a3view"><div class="a3box">${sheet}</div></div>`;
+}
+// A3 연간·분기 자료가 같이 쓰는 계산
+function a3Base(Y) {
+  const A = DB.apts.filter(a => a.y === Y).sort(aptSortFn), FM = aggFair(repFairRows(Y)).M;
   const R = new Map(A.map(a => [a, aptRounds(a)])), Z = '<i>–</i>';
   const hh = (L) => L.reduce((t, a) => t + (a.hh || 0), 0), cp = (L) => L.reduce((t, a) => t + (capaOf({ hh: a.hh }) || 0), 0);
   const sum = (L, f) => L.reduce((t, a) => t + R.get(a).reduce((u, r) => u + (f(r) || 0), 0), 0);
@@ -1381,6 +1398,12 @@ function vA3() {
   const n0 = (v) => v ? fmt(v) : Z, n1 = (v) => v ? fmt(v, 1) : Z;
   const K = (k) => `<u class="z-k ${k}"></u>`, kk = (a) => { const k = kindOf(a); return k === 'done' || k === 'conf' ? k : 'none'; };
   const RG = ['대전', '충남', '충북', '기타'].filter(g => g !== '기타' || A.some(a => regionOf(a) === g));
+  const adr = (a) => { const sd = sidoS(a.sido), pl = [a.sigungu, a.dong].filter(Boolean).join(' ').replace(/([면읍]) \S+리$/, '$1').replace(/^(\S+?)시 (?=\S+구)/, '$1 '); return /충/.test(sd) || pl.startsWith(sd) ? pl || sd : `${sd} ${pl}`; };
+  return { A, FM, R, Z, hh, cp, cost, amt, ok, n0, n1, K, kk, RG, sum, adr };
+}
+// 연간 통합 자료: 월별 지역 집계 + 단지 카드
+function a3YearSheet(Y) {
+  const { A, FM, R, Z, hh, cp, cost, amt, ok, n0, n1, K, kk, RG, adr } = a3Base(Y);
   // 분기계·연계
   const qrow = (q) => { const L = q === 5 ? A : A.filter(a => a.m && Math.ceil(a.m / 3) === q), g = (r) => L.filter(a => regionOf(a) === r);
     return `<tr class="${q === 5 ? 'z-sum' : ''}"><th>${q === 5 ? '연계' : q + '분기'}</th><td>${fmt(hh(L))} <s>(${L.length})</s></td>${RG.map(r => `<td class="z-g">${g(r).length ? `${fmt(hh(g(r)))} <s>(${g(r).length})</s>` : Z}</td>`).join('')}<td>${n0(cp(L))}</td><td>${n1(cost(L))}</td><td>${n0(amt(L))}</td>${['done', 'conf', 'none'].map(k => `<td>${L.filter(a => kk(a) === k).length || Z}</td>`).join('')}</tr>`; };
@@ -1393,25 +1416,59 @@ function vA3() {
   const two = (a, b, c, d) => `<div class="z-w"><span><em>${a}</em> ${b}</span><span><em>${c}</em> ${d}</span></div>`;
   const b = (v) => v === Z ? v : `<b>${v}</b>`;
   const card = (a) => { const F = R.get(a).length ? R.get(a) : [{ cha: 1, c: {} }], many = F.length > 1;
-    const sd = sidoS(a.sido), pl = [a.sigungu, a.dong].filter(Boolean).join(' ').replace(/([면읍]) \S+리$/, '$1').replace(/^(\S+?)시 (?=\S+구)/, '$1 ');
-    const ad = /충/.test(sd) || pl.startsWith(sd) ? pl || sd : `${sd} ${pl}`;
+    const ad = adr(a);
     return `<div class="z-c ${kk(a)}" data-apt="${a.id}"><h3>${esc(a.name)}</h3><div class="z-b">${row('지역', esc(ad))}${two('세대', b(n0(a.hh)), 'CAPA', b(n0(capaOf({ hh: a.hh }))))}${F.map(r => { const e = r.e, k = r.done ? 'done' : e ? 'conf' : 'none', c = n1(evCost(r.c));
       return row(many ? r.cha + '차' : '박람회', `${K(k)}<b>${e ? `${String(e.y).slice(2)}.${esc(e.date)}` : k === 'none' && kindOf(a) === 'hold' ? '보류' : '미정'}</b>`, 'z-s') + row('주관사', ok((e || r.fr)?.host)) + row('장소', ok((e || r.fr)?.venue))
         + (r.done ? two('비용', b(c), '판매', b(n0(e.amt))) : row('비용', c === Z ? '' : `<em>예상</em> <b>${c}</b>`)); }).join('')}</div></div>`; };
   const unk = A.filter(a => !a.m).length, d = TODAY;
-  const sheet = `<div class="a3s" id="a3s"><div class="z-h"><div><h1>${Y}년 입주 단지와 박람회</h1><p>금액 단위 백만원, 괄호는 단지 수. CAPA = 세대수 × 5% × 1천만원<br>월별 표의 박람회 줄만 박람회를 여는 달 기준, 나머지는 입주월 기준<br>비용은 예상 포함. 세종은 대전에 포함.${unk ? ` 입주월 미상 ${unk}곳은 연계에만 포함.` : ''} ${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} 충청영업팀</p></div>${qtab}</div>
+  return `<div class="a3s" id="a3s"><div class="z-h"><div><h1>${Y}년 입주 단지와 박람회</h1><p>금액 단위 백만원, 괄호는 단지 수. CAPA = 세대수 × 5% × 1천만원<br>월별 표의 박람회 줄만 박람회를 여는 달 기준, 나머지는 입주월 기준<br>비용은 예상 포함. 세종은 대전에 포함.${unk ? ` 입주월 미상 ${unk}곳은 연계에만 포함.` : ''} ${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} 충청영업팀</p></div>${qtab}</div>
     <div class="z-m" style="grid-template-rows:repeat(${RG.length + 5},auto) minmax(0,1fr)"><div class="z-mh z-mh0">구분</div>${MM.map(m => `<div class="z-mh">${m}월</div>`).join('')}
     <div class="z-l z-sh">지역</div>${'<div class="z-v z-sh"><span>세대수(단지)</span><span>CAPA</span><span>비용</span></div>'.repeat(12)}
     ${RG.map(r => mrow(r, '', a => regionOf(a) === r)).join('')}${mrow('월계', 'z-ms', () => true)}${mrow('누계', 'z-cu', null, true)}
     <div class="z-l z-last">박람회</div>${MM.map(m => `<div class="z-f z-last">${FM[m].n ? `<b>${FM[m].hh ? fmt(FM[m].hh) : '–'}</b> <s>(${FM[m].n})</s>` : ''}</div>`).join('')}
     <div class="z-l z-ap">입주<br>아파트</div>${MM.map(m => of(m).length ? `<div class="z-col">${of(m).map(card).join('')}</div>` : '<div class="z-col z-em">입주 없음</div>').join('')}</div></div>`;
-  return `<div class="pagehead a3head"><div class="skh"><button class="ynav" data-a3="${ys[yi - 1] || ''}" ${yi > 0 ? '' : 'disabled'} aria-label="이전 연도">◀</button><h2>${Y}년</h2><button class="ynav" data-a3="${ys[yi + 1] || ''}" ${yi < ys.length - 1 ? '' : 'disabled'} aria-label="다음 연도">▶</button><span class="fact">가로 A3 한 장</span></div>
-    <div class="a3btn"><button class="btn" id="a3Print">A3 인쇄</button><button class="btn pri" id="a3Img">A3 이미지 저장</button></div></div>
-    <div class="a3view" id="a3view"><div class="a3box">${sheet}</div></div>`;
+}
+// 분기 세부 자료: 가로 A3 한 장에 한 분기, 박람회 차수마다 한 줄
+function a3Quarter(Y, q) {
+  const { A, FM, R, Z, hh, cp, cost, amt, ok, n0, n1, K, kk, RG, sum, adr } = a3Base(Y);
+  const MS = [q * 3 - 2, q * 3 - 1, q * 3], of = (m) => A.filter(a => a.m === m), QA = A.filter(a => MS.includes(a.m)), CA = A.filter(a => a.m && a.m <= MS[2]), d = TODAY;
+  const g1 = (L, r) => { const x = L.filter(a => regionOf(a) === r); return `<td class="z-g">${x.length ? `${fmt(hh(x))} <s>(${x.length})</s>` : Z}</td>`; };
+  const fm = (ms) => { const n = ms.reduce((t, m) => t + FM[m].n, 0), h = ms.reduce((t, m) => t + (FM[m].hh || 0), 0); return n ? `${h ? fmt(h) : '–'} <s>(${n})</s>` : Z; };
+  const top = (l, L, ms, c = '') => `<tr class="${c}"><th>${l}</th><td>${L.length ? `${fmt(hh(L))} <s>(${L.length})</s>` : Z}</td>${RG.map(r => g1(L, r)).join('')}<td>${n0(cp(L))}</td><td>${n1(cost(L))}</td><td>${n0(amt(L))}</td>${['done', 'conf', 'none'].map(k => `<td>${L.filter(a => kk(a) === k).length || Z}</td>`).join('')}<td>${fm(ms)}</td></tr>`;
+  const upto = Array.from({ length: MS[2] }, (_, i) => i + 1);
+  const qtab = `<table class="z-q"><thead><tr><th>구분</th><th>세대수 (단지)</th>${RG.map(r => `<th>${r}</th>`).join('')}<th>CAPA</th><th>비용</th><th>판매</th>${['done', 'conf', 'none'].map(k => `<th>${K(k)}${kindLabel(k)}</th>`).join('')}<th>그 달에 여는 박람회</th></tr></thead><tbody>${MS.map(m => top(m + '월', of(m), [m])).join('')}${top(q + '분기', QA, MS, 'z-sum')}${top('누계', CA, upto)}</tbody></table>`;
+  const COL = [11.5, 44, 27, 13, 13, 26, 19, 30.5, 0, 10.5, 10.5, 13, 10.5, 10, 14, 11.5, 13, 10, 12, 11.5, 12, 13.5, 11.5];
+  const HD = ['월', '아파트', '지역', '세대수', 'CAPA', '박람회', '주관사', '장소', '참여 매장 / 매장별 판매(건)', 'CE', 'DVM', '참가비 계', '판촉', '기타', '비용 계', '목표', '판매', '건수', '달성률', '객단가', '실판매', 'DVM판매', '비용률'];
+  const pc = (v) => v == null ? Z : fmt(v) + '%', G = new Set([9, 15]);
+  const nums = (L) => L.map(([v, i]) => `<td class="n${G.has(i) ? ' y-g' : ''}">${v}</td>`).join('');
+  const shops = (r) => { const e = r.e; if (e?.shops?.length) return shopGroup(e.shops).sort((x, y) => (y.a || 0) - (x.a || 0)).map(x => `<span class="w">${esc(x.s)} <b>${x.a != null ? fmt(x.a) : '–'}</b><small>(${x.c != null ? fmt(x.c) : '–'})</small></span>`).join(', ');
+    const st = e?.stores ? [...(e.stores.dp || []), ...(e.stores.dept || [])].join(',') : r.fr?.stores || '';
+    return esc((/[.,]/.test(st) ? st.split(/[.,]+/) : st.split(/\s+/)).map(x => x.trim()).filter(Boolean).join(', ')); };
+  const line = (r, many) => { const e = r.e, k = r.done ? 'done' : e ? 'conf' : 'none', c = r.c || {}, D = r.done ? e : {}, ce = evCost(c);
+    return `<td class="l">${K(k)}<b>${many ? r.cha + '차 ' : ''}${r.done ? '완료' : e ? '예정' : r.hold ? '보류' : '미정'}</b>${e ? `<br><span class="w y-d${String(e.date).length > 9 ? ' y-dd' : ''}">${String(e.y).slice(2)}.${esc(e.date)}</span>` : ''}</td><td class="l">${ok((e || r.fr)?.host) || Z}</td><td class="l">${ok((e || r.fr)?.venue) || Z}</td><td class="l">${shops(r) || Z}</td>`
+      + nums([[n1(c.costCe), 9], [n1(c.costDvm), 10], [n1(feeSum(c)), 11], [n1(c.costPromo), 12], [n1(c.costEtc), 13], [ce ? `${r.done ? '' : '<small>예상</small> '}<b>${fmt(ce, 1)}</b>` : Z, 14],
+        [n0(e?.target), 15], [D.amt ? `<b>${fmt(D.amt)}</b>` : Z, 16], [n0(D.cnt), 17], [pc(D._rate), 18], [n1(D.unit), 19], [n0(D.closeAmt), 20], [n0(D.dvmAmt), 21], [ce && D.amt ? fmt(ce / D.amt * 100, 1) + '%' : Z, 22]]); };
+  // 합계 줄: 달성률·객단가·비용률은 두 값이 모두 있는 박람회끼리만 나눈다
+  const tot = (label, L, c, span) => { const E = L.flatMap(a => R.get(a)).filter(r => r.done).map(r => r.e), t = (X, f) => X.reduce((s, x) => s + (Number(f(x)) || 0), 0), dv = (X, f, h, x) => { const y = t(X, h); return y ? t(X, f) / y * x : null; };
+    const T = E.filter(e => e.amt != null && e.target), U = E.filter(e => e.amt != null && e.cnt), V = E.filter(e => e.amt && evCost(e) != null), rn = L.reduce((s, a) => s + R.get(a).filter(r => r.e).length, 0), dn = E.length;
+    return `<tr class="y-s ${c}"><td class="l" colspan="${span}">${label} <s>${L.length}곳</s></td><td>${n0(hh(L))}</td><td>${n0(cp(L))}</td><td class="l" colspan="4">${rn ? `박람회 ${rn}회 <s>(완료 ${dn}회, 예정 ${rn - dn}회)</s>` : '<s>잡힌 박람회 없음</s>'}</td>`
+      + nums([[n1(sum(L, r => r.c.costCe)), 9], [n1(sum(L, r => r.c.costDvm)), 10], [n1(sum(L, r => feeSum(r.c))), 11], [n1(sum(L, r => r.c.costPromo)), 12], [n1(sum(L, r => r.c.costEtc)), 13], [n1(cost(L)), 14],
+        [n0(sum(L, r => r.e?.target)), 15], [n0(amt(L)), 16], [n0(sum(L, r => r.done ? r.e.cnt : 0)), 17], [pc(dv(T, e => e.amt, e => e.target, 100)), 18], [n1(dv(U, e => e.amt, e => e.cnt, 1)), 19], [n0(t(E, e => e.closeAmt)), 20], [n0(t(E, e => e.dvmAmt)), 21], [V.length ? fmt(dv(V, evCost, e => e.amt, 100), 1) + '%' : Z, 22]]) + '</tr>'; };
+  const month = (m) => { const L = of(m); if (!L.length) return `<tr class="y-e"><td class="y-m">${m}월</td><td colspan="22">입주 없음</td></tr>`;
+    const rows = L.flatMap(a => { const F = R.get(a).length ? R.get(a) : [{ cha: 1, c: {}, hold: kindOf(a) === 'hold' }], n = F.length, rs = n > 1 ? ` rowspan="${n}"` : '';
+      return F.map((r, i) => `<tr data-apt="${a.id}">@${i ? '' : `<td class="l y-n"${rs}>${esc(a.name)}</td><td class="l"${rs}>${esc(adr(a))}${a.type ? ` <small>${esc(a.type)}</small>` : ''}</td><td class="n"${rs}><b>${n0(a.hh)}</b></td><td class="n"${rs}>${n0(capaOf({ hh: a.hh }))}</td>`}${line(r, n > 1 || r.cha > 1)}</tr>`); });
+    return rows.map((x, i) => x.replace('@', i ? '' : `<td class="y-m" rowspan="${rows.length + 1}">${m}월</td>`)).join('') + tot(`${m}월 계`, L, '', 2); };
+  return `<div class="a3s" id="a3s"><div class="z-h"><div><h1>${Y}년 ${q}분기 세부 내역</h1><p>금액 단위 백만원, 괄호는 단지 수. CAPA = 세대수 × 5% × 1천만원. ${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} 충청영업팀<br>입주월 기준(맨 오른쪽 칸만 여는 달 기준). 누계는 1~${MS[2]}월. 비용은 예상 포함. 세종은 대전에 포함<br>실판매는 마감 기준. 합계의 달성률·객단가·비용률은 두 값이 모두 있는 박람회만 계산</p></div>${qtab}</div>
+    <div class="y-b"><table class="y-t"><colgroup>${COL.map(w => `<col${w ? ` style="width:${w}mm"` : ''}>`).join('')}</colgroup><thead><tr>${HD.slice(0, 9).map(h => `<th rowspan="2">${h}</th>`).join('')}<th colspan="6">비용</th><th colspan="8">실적</th></tr><tr>${HD.slice(9).map(h => `<th>${h}</th>`).join('')}</tr></thead>
+    <tbody>${MS.map(month).join('')}${tot(`${q}분기 계`, QA, 'y-z', 3)}</tbody></table></div></div>`;
 }
 // 한 장에 들어갈 때까지 카드 글자와 간격을 조금씩 줄이고, 긴 글자는 칸에 맞춘다
 function fitA3(el) {
-  const cols = $$('.z-col', el); let u = 1;
+  const yb = $('.y-b', el), cols = $$('.z-col', el); let u = 1;
+  if (yb) { const t = yb.firstElementChild; t.style.height = '';
+    for (u = 1.24; u >= .5; u -= .02) { el.style.setProperty('--u', u.toFixed(2)); if (t.offsetHeight <= yb.clientHeight) break; }
+    t.style.height = Math.min(yb.clientHeight, t.offsetHeight * 1.5) + 'px';   // 줄이 적으면 줄 높이를 늘려 종이를 채운다
+    return u; }
   for (; u >= .6; u -= .03) { el.style.setProperty('--u', u.toFixed(2)); if (cols.every(c => c.scrollHeight <= c.clientHeight + 1)) break; }
   $$('.z-w,.z-v', el).forEach(w => { w.style.fontSize = ''; const r = w.clientWidth / w.scrollWidth; if (r < .995) w.style.fontSize = `${Math.max(.62, r * .97)}em`; });
   return u;
@@ -1427,12 +1484,15 @@ function bindA3(v) {
   document.fonts?.ready.then(() => { if (el.isConnected) { fitA3(el); scaleA3(); } });
   $$('[data-a3]', v).forEach(b => b.onclick = () => { if (b.dataset.a3) { S.a3Year = +b.dataset.a3; render(); } });
   $('#a3Img', v).onclick = (e) => a3Image(e.currentTarget);
-  $('#a3Print', v).onclick = () => {
-    const c = el.cloneNode(true); c.removeAttribute('id'); c.style.transform = 'none'; const w = document.createElement('div'); w.id = 'a3print'; w.append(c); document.body.append(w);
+  $$('[data-aq]', v).forEach(b => b.onclick = () => { S.a3Q = +b.dataset.aq; render(); });
+  const pq = $('#a3PrintQ', v); if (pq) pq.onclick = () => a3Print([1, 2, 3, 4].map(q => { const t = document.createElement('div'); t.style.cssText = 'position:absolute;left:-9999px;top:0'; t.innerHTML = a3Quarter(S.a3Year, q); document.body.append(t); const x = t.firstElementChild; fitA3(x); t.remove(); return x; }));
+  $('#a3Print', v).onclick = () => a3Print([el.cloneNode(true)]);
+}
+function a3Print(list) {
+    const w = document.createElement('div'); w.id = 'a3print'; list.forEach(c => { c.removeAttribute('id'); c.style.transform = 'none'; const g = document.createElement('div'); g.className = 'a3pg'; g.append(c); w.append(g); }); document.body.append(w);
     const st = document.createElement('style'); st.textContent = '@page{size:A3 landscape;margin:0}'; document.head.append(st); document.body.classList.add('a3p');
     const done = () => { w.remove(); st.remove(); document.body.classList.remove('a3p'); window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done); window.print();
-  };
 }
 // PNG에 해상도(dpi)를 적어, 원래 크기로 인쇄하면 정확히 A3(420×297mm)가 되게 한다
 async function pngDpi(blob, dpi) {
@@ -1451,7 +1511,7 @@ async function a3Image(btn) {
       onclone: (doc) => { const c = doc.getElementById('a3s'); c.style.transform = 'none'; const v = doc.getElementById('a3view'); v.style.overflow = 'visible'; v.firstElementChild.style.width = v.firstElementChild.style.height = 'auto'; } });
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.drawImage(shot, 0, 0);
     const raw = await new Promise(ok => cv.toBlob(ok, 'image/png')); if (!raw) throw new Error('이미지가 너무 커요');
-    const blob = await pngDpi(raw, dpi), name = `입주박람회_A3보고표_${S.a3Year}.png`, file = new File([blob], name, { type: 'image/png' });
+    const blob = await pngDpi(raw, dpi), name = `입주박람회_A3보고표_${S.a3Year}${S.a3Q ? `_${S.a3Q}분기` : '_연간'}.png`, file = new File([blob], name, { type: 'image/png' });
     if (!pc && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000);
     toast('A3 이미지를 저장했어요');
