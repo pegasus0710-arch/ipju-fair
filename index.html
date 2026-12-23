@@ -554,6 +554,7 @@ body:not(.pc) .ptb{font-size:14px}body:not(.pc) .ptb th,body:not(.pc) .ptb td{pa
 .rnd .st th,.rnd .st td{font-weight:750;color:var(--ink)}.rnd .tt th,.rnd .tt td{background:var(--sink)}.rnd .tt th{padding-left:0}
 .rnd .sum{font-weight:700}.rnd .gr th{padding-top:18px;font-weight:750;color:var(--ink);border-bottom:1px solid var(--ink)}.rnd .gr small{font-weight:400;color:var(--sub)}
 @media (max-width:1023px){.rnd{font-size:13.5px}.rnd th,.rnd td{padding-left:4px;padding-right:4px}.rnd thead th{font-size:13px}.rnd thead .km{display:none}.rnd td.tx{font-size:12.5px}}
+.rmat tbody tr.mbar th{background:var(--paper);padding:14px 2px 7px;font:750 14.5px var(--head);border-left:0;border-right:0;position:static;max-width:none}.rmat tr.mbar small{font:400 12.5px var(--mono);color:var(--sub);margin-left:8px}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--raise);color:var(--ink);font-weight:700;padding:12px 18px;border-radius:6px;font-size:14px;z-index:70;opacity:0;pointer-events:none;transition:.2s;box-shadow:var(--sh-pop);border:2px solid var(--navy)}
 #toast.on{opacity:1}
 @media (min-width:1024px){body.pc #toast{bottom:28px}}
@@ -1209,6 +1210,17 @@ function repData() {
   return rows;
 }
 const rowCost = (r) => r.e ? evCost(r.e) : r.p ? evCost(r.p.cost) : null;
+// 박람회월 집계용: 그 해에 여는 박람회 전부 (현황·실적 페이지와 같은 범위)
+function repFairRows(Y) {
+  const own = new Map(); DB.apts.forEach(a => a._ev.forEach(e => own.set(e, a)));
+  const rgE = (e) => { const t = `${e.region || ''} ${e.name}`; return /대전|세종/.test(t) ? '대전' : /청주|충주|제천|음성|진천|증평|괴산|보은|옥천|영동|단양|충북|오송|오창/.test(t) ? '충북' : /천안|아산|당진|서산|홍성|예산|논산|계룡|공주|보령|부여|서천|청양|태안|금산|내포|충남|탕정|배방/.test(t) ? '충남' : '기타'; };
+  const R = DB.events.filter(e => e.y === Y && e.tag !== '사전점검' && e.tag !== '내부').map(e => { const a = own.get(e), g = a ? regionOf(a) : '기타'; return { m: e.m || 0, key: a || norm(e.name), hh: e.hh || a?.hh || 0, g: g !== '기타' ? g : rgE(e), amt: e.amt || 0 }; });
+  return R;
+}
+function aggFair(R) {
+  const one = (L) => { const K = new Map(); L.forEach(r => K.set(r.key, Math.max(r.hh, K.get(r.key) || 0))); return { n: K.size, hh: [...K.values()].reduce((t, v) => t + v, 0), amt: L.reduce((t, r) => t + r.amt, 0) }; };
+  return { M: Array.from({ length: 13 }, (_, m) => one(R.filter(r => r.m === m))), Q: [1, 2, 3, 4].map(q => one(R.filter(r => r.m && Math.ceil(r.m / 3) === q))), T: one(R) };
+}
 const fairCnt = (n, done) => n ? `박람회 ${n}회 (완료 ${done}회, 예정 ${n - done}회)` : '박람회 0회';
 function vRep() {
   const ys = repYears();
@@ -1227,22 +1239,27 @@ function vRep() {
     return { M, Q: [1, 2, 3, 4].map(q => merge(M.slice(q * 3 - 2, q * 3 + 1))), T: merge(M) };
   };
   const ALL = aggOf(rows), { M, Q, T } = ALL;
-  const RG = ['대전', '충남', '충북', '기타'].map(g => ({ g, A: aggOf(rows.filter(r => regionOf(r.a) === g)) })).filter(x => x.g !== '기타' || x.A.T.apts.size);
-  const unk = M[0].apts.size;
+  const FR = repFairRows(Y), FA = aggFair(FR);
+  const RG = ['대전', '충남', '충북', '기타'].map(g => ({ g, A: aggOf(rows.filter(r => regionOf(r.a) === g)), F: aggFair(FR.filter(r => r.g === g)) })).filter(x => x.g !== '기타' || x.A.T.apts.size || x.F.T.n);
+  const unk = M[0].apts.size || FA.M[0].n;
   const cols = [...Array(12).keys()].map(k => k + 1);
   const cell = (v, d = 0) => v ? fmt(v, d) : '';
   const fc = (c, f, d) => { const v = f(c); return typeof v === 'string' ? v : cell(v, d); };
   const row1 = (th, cls, A, f, d) => `<tr class="${cls}">${th}${cols.map(m => `<td>${fc(A.M[m], f, d)}</td>${m % 3 ? '' : `<td class="qt">${fc(A.Q[m / 3 - 1], f, d)}</td>`}`).join('')}${unk ? `<td>${fc(A.M[0], f, d)}</td>` : ''}<td class="tot">${fc(A.T, f, d)}</td></tr>`;
   const hhN = (c) => c.hh ? `${fmt(c.hh)}<span class="cn">(${c.apts.size})</span>` : '';
-  const fhN = (c) => { const h = [...c.fApts].reduce((t, a) => t + (a.hh || 0), 0); return c.fApts.size ? `${fmt(h)}<span class="cn">(${c.fApts.size})</span>` : ''; };
-  const line = (label, unit, f, d) => row1(`<th class="l" scope="row" rowspan="${RG.length + 1}">${label}${unit ? `<small class="u">${unit}</small>` : ''}</th><th class="l rg">계</th>`, 'msum', ALL, f, d)
-    + RG.map(x => row1(`<th class="l rg">${x.g}</th>`, 'mreg', x.A, f, d)).join('');
+  const fhN = (c) => c.n ? `${c.hh ? fmt(c.hh) : '–'}<span class="cn">(${c.n})</span>` : '';
+  const line = (label, unit, f, d, fair) => { const G = RG.filter(x => x.g !== '기타' || (fair ? x.F.T.n : x.A.T.apts.size));
+    return row1(`<th class="l" scope="row" rowspan="${G.length + 1}">${label}${unit ? `<small class="u">${unit}</small>` : ''}</th><th class="l rg">계</th>`, 'msum', fair ? FA : ALL, f, d)
+      + G.map(x => row1(`<th class="l rg">${x.g}</th>`, 'mreg', fair ? x.F : x.A, f, d)).join(''); };
+  const bar = (t) => `<tr class="mbar"><th class="l" colspan="${2 + 12 + 4 + (unk ? 1 : 0) + 1}">${t}</th></tr>`;
   const matrix = `<table class="rtbl rmat"><thead><tr><th class="l" colspan="2">구분</th>${cols.map(m => `<th>${m}월</th>${m % 3 ? '' : `<th class="qt">${m / 3}분기</th>`}`).join('')}${unk ? '<th>미정</th>' : ''}<th class="tot">합계</th></tr></thead><tbody>
+    ${bar(`입주월 기준 <small>${Y}년에 입주하는 단지</small>`)}
     ${line('입주 세대수', '세대 (단지 수)', hhN)}
-    ${line('박람회 진행', '세대 (단지 수)', fhN)}
     ${line('CAPA', '백만', c => c.capa)}
-    ${line('판매 실적', '백만', c => c.amt)}
-    ${line('비용', '백만', c => c.costN ? c.cost : 0, 1)}
+    ${line('비용', '백만, 예상 포함', c => c.costN ? c.cost : 0, 1)}
+    ${bar(`박람회월 기준 <small>${Y}년에 여는 박람회</small>`)}
+    ${line('박람회 진행', '세대 (단지 수)', fhN, 0, 1)}
+    ${line('판매 실적', '백만', c => c.amt, 0, 1)}
   </tbody></table>`;
   // 세부 내역 (단지별 행 묶음)
   const grp = []; rows.forEach(r => { const g = grp[grp.length - 1]; if (g && g.a === r.a && g.m === r.m) g.list.push(r); else grp.push({ a: r.a, m: r.m, list: [r] }); });
@@ -1267,10 +1284,10 @@ function vRep() {
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
       <button class="btn pri" id="repImg">이미지 저장</button></div></div>
     <div class="rsheet" id="rsheet">
-      <div class="rhead"><button class="rnav" data-ry="${ys[i - 1] || ''}" ${i > 0 ? '' : 'disabled'} aria-label="이전 연도">◀</button><h3>${Y}년 <span>입주월 기준</span></h3><button class="rnav" data-ry="${ys[i + 1] || ''}" ${i < ys.length - 1 ? '' : 'disabled'} aria-label="다음 연도">▶</button></div>
+      <div class="rhead"><button class="rnav" data-ry="${ys[i - 1] || ''}" ${i > 0 ? '' : 'disabled'} aria-label="이전 연도">◀</button><h3>${Y}년</h3><button class="rnav" data-ry="${ys[i + 1] || ''}" ${i < ys.length - 1 ? '' : 'disabled'} aria-label="다음 연도">▶</button></div>
       <div class="rttl">월별 요약</div>
       <div class="rwrap">${matrix}</div>
-      <div class="rttl">세부 내역 <small>입주월순 · 박람회가 2회 이상이면 차수별로 나눠 적어요</small></div>
+      <div class="rttl">세부 내역 <small>${Y}년 입주 단지, 입주월 기준 · 박람회가 2회 이상이면 차수별로 나눠 적어요</small></div>
       <div class="rwrap">${detail}</div>
       <div class="rfoot">충청영업팀 입주박람회 관리 · ${TODAY.getFullYear()}.${String(TODAY.getMonth() + 1).padStart(2, '0')}.${String(TODAY.getDate()).padStart(2, '0')} 기준</div>
     </div>`;
