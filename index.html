@@ -581,7 +581,7 @@ body:not(.pc) .ptb{font-size:14px}body:not(.pc) .ptb th,body:not(.pc) .ptb td{pa
 .ubp{margin:4px 0 14px;color:var(--sub);line-height:1.6}.ubt select{width:130px}.ubt td{padding-top:5px;padding-bottom:5px}
 /* ===== 간트 차트 ===== */
 .a3view.offs{position:absolute;left:-9999px;top:0;width:800px;height:10px;overflow:hidden}
-.gb{background:#cfdfe2;color:#fff;font-weight:700}.gb.fair{background:#f0a81c;color:#14252b}.gb.pre{background:#3565a8}.gb.move{background:#0f5a63}.gb.inv{background:#a03c6b}.gb.extra{background:#6b5b95}.gb.prep{background:#d5e2e4;color:#3d5157;font-weight:500}.gb.x{background:#fff;border:.3mm dashed}.gb.fair.x{color:#8a5a00;border-color:#d0900f}.gb.inv.x{color:#8a2c59;border-color:#b8658c}.gb.un{background:none;color:#5b6d74;font-weight:500}
+.gb{background:#cfdfe2;color:#fff;font-weight:700}.gb.fair{background:#f0a81c;color:#14252b}.gb.fair.fin{background:#f8e3b8;color:#5f4c1f}.gb.pre{background:#3565a8}.gb.move{background:#0f5a63}.gb.inv{background:#a03c6b}.gb.extra{background:#6b5b95}.gb.prep{background:#d5e2e4;color:#3d5157;font-weight:500}.gb.x{background:#fff;border:.3mm dashed}.gb.fair.x{color:#8a5a00;border-color:#d0900f}.gb.inv.x{color:#8a2c59;border-color:#b8658c}.gb.un{background:none;color:#5b6d74;font-weight:500}
 .a3s.gts{padding:7mm 8mm;line-height:1.2}.a3s.gts s{color:#5b6d74}.a3s.gts b{font-family:inherit}
 .g-top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:5mm}.a3s .g-top h1{font-size:22pt;font-weight:800;line-height:1;letter-spacing:-.02em}.a3s .g-top p{margin-top:2.4mm;color:#4f6067;font-size:8.4pt;line-height:1.45}.a3s .g-lg{display:flex;gap:4.2mm;margin-top:3mm;font-size:9pt}.g-lg span{display:flex;align-items:center;gap:1.3mm}.g-lg .gb{width:7mm;height:3.8mm}
 .g-q{border-collapse:collapse;width:205mm;font-size:9.6pt;line-height:4.1mm}.g-q th,.g-q td{text-align:right;padding:.35mm 2mm;border-bottom:.2mm solid #d3dcde;white-space:nowrap}.a3s .g-q thead th{font-size:8.6pt;font-weight:650;color:#4f6067;border-bottom:.4mm solid #14252b}.g-q tr>th:first-child{text-align:left}.g-q tbody th{font-weight:800}.g-q .g-su>*{background:#e1ebec;font-weight:800;border-bottom:0}
@@ -592,12 +592,25 @@ body:not(.pc) .ptb{font-size:14px}body:not(.pc) .ptb th,body:not(.pc) .ptb td{pa
 .g-t{position:absolute;left:145mm;right:0;top:0;bottom:0}.g-t .gb{position:absolute;top:50%;height:calc(4.6mm*var(--gu));transform:translateY(-50%);font-size:calc(7.8pt*var(--gu));line-height:calc(4.6mm*var(--gu));text-align:center;white-space:nowrap;overflow:hidden;letter-spacing:-.04em}.g-t .gb.x{line-height:calc(4mm*var(--gu))}
 .two .g-t .gb{top:27%;height:calc(3.1mm*var(--gu));line-height:calc(3.1mm*var(--gu));font-size:calc(6.9pt*var(--gu))}.two .g-t .gb.x{line-height:calc(2.6mm*var(--gu))}.two .g-t .gb.low{top:74%}
 .g-gr{position:absolute;right:0;top:7.4mm;bottom:0;pointer-events:none}.g-gr i{position:absolute;top:0;bottom:0;border-left:.15mm solid #dbe3e4}.g-gr i.y{border-left:.4mm solid #14252b}.g-td{position:absolute;top:7.4mm;bottom:21.1mm;border-left:.4mm solid #c8322b}.a3s .g-td b{position:absolute;top:-11.2mm;left:-8mm;width:16mm;text-align:center;background:#c8322b;color:#fff;font-size:7.6pt;line-height:3.6mm;font-weight:700}
-.g-f{display:flex;background:#e6eeef;border-top:.15mm solid #c3cfd2;font-size:9pt;line-height:5mm;text-align:center}.g-r+.g-f{border-top:.5mm solid #14252b}.g-f>div:first-child{text-align:left;padding-left:2mm;font-weight:700}
+.g-f{display:flex;background:#e6eeef;border-top:.15mm solid #c3cfd2;font-size:9pt;line-height:5mm;text-align:center}.g-r+.g-f{border-top:.5mm solid #14252b}.g-ft{display:flex;font-weight:700}.g-ft span{width:84.8mm;padding-left:2mm;text-align:left;white-space:nowrap}.a3s .g-ft em{width:10mm;text-align:center;color:#4f6067;font-weight:400}.a3s .g-ft b{text-align:right;font-weight:800;white-space:nowrap}.g-ft b:last-child{color:#0f5a63}
 .gm-l{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;margin:0 0 10px}.gm-l span{display:flex;align-items:center;gap:6px}.gm-l .gb{width:18px;height:11px}.gm-l .gb.x,.gm-t .gb.x{border:1.5px dashed}
 .gm{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:0 12px}.gm-h{position:sticky;top:var(--gmt,0px);z-index:3;display:flex;margin:0 -12px;padding:0 12px;background:var(--deep);color:#fff;font:700 13px/30px var(--head);text-align:center}.gm-h span{flex:1}.gm-h .o{color:#a9c4c8}
 .gm-m{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid var(--ink);padding:16px 0 6px;font-size:14px;color:var(--sub)}.gm-m b{font:800 17px var(--head);color:var(--ink)}.gm-r{display:block;width:100%;border:0;border-bottom:1px solid var(--line2);background:none;text-align:left;font:inherit;color:inherit;padding:11px 0 10px;cursor:pointer}.gm-n b{display:block;font-size:15.5px;line-height:1.35}.gm-n small{display:block;font-size:13.5px;color:var(--sub);line-height:1.5}
 .gm-t{display:block;position:relative;height:18px;margin-top:7px;background:linear-gradient(var(--line2),var(--line2)) 0 50%/100% 1px no-repeat}.gm-t .gb{position:absolute;top:2px;height:14px;box-sizing:border-box}.gm-t .gb.low{top:12px;height:8px}.gm-td{position:absolute;top:-2px;bottom:-2px;border-left:2px solid #c8322b;z-index:1}
-#a3print{display:none}
+/* ===== 분기 세부 자료 ===== */
+.gsegs{display:flex;flex-wrap:wrap;gap:8px}.qpages{display:flex;flex-direction:column;gap:6mm;width:420mm;transform-origin:0 0;background:var(--plate)}
+.a3s.qts{padding:7mm 8mm;font-size:calc(9.4pt*var(--qu));line-height:1.38}.q-top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:.6mm solid #14252b;padding-bottom:2.6mm;margin-bottom:3mm}.a3s .q-top h1{font:800 21pt/1.1 "SUIT Variable","Pretendard Variable",sans-serif;letter-spacing:-.02em}.q-top h1 small{font-size:13pt;color:#4f6067}.a3s .q-top p{color:#4f6067;margin-top:1.8mm;font-size:9pt}.q-lg{display:flex;gap:4mm;margin-top:2mm;align-items:center}
+.q-sm{border-collapse:collapse;width:176mm;font-size:9.4pt;line-height:1.3}.q-sm th,.q-sm td{text-align:right;padding:.35mm 2mm;white-space:nowrap;border-bottom:.2mm solid #cfd9db}.q-sm tr:first-child th{color:#4f6067;font-weight:600;font-size:8.6pt;border-bottom:.35mm solid #14252b}.q-sm th:first-child{text-align:left;font-weight:800}.q-sm .q-su>*{background:#e1ebec;font-weight:800;border-bottom:0}
+.q-b{flex:1;min-height:0;overflow:hidden}.q-tb{width:100%;border-collapse:collapse;table-layout:fixed}.q-tb th,.q-tb td{border-bottom:.2mm solid #cfd9db;border-right:.2mm solid #e3e9ea;padding:calc(1.6mm*var(--qu)) 2mm calc(1.4mm*var(--qu));text-align:left;vertical-align:top;overflow-wrap:anywhere}.q-tb tr>*:last-child{border-right:0}.q-tb thead th{background:#0f3f47;color:#fff;font:750 10.5pt "SUIT Variable","Pretendard Variable",sans-serif;padding:1.8mm 2mm;border-color:#3c666d}.q-tb thead i{display:block;height:1.1mm;margin:1.2mm -2mm -1.8mm}.q-tb tr[data-apt],.q-tb tr[data-ev]{cursor:pointer}.q-tb tr:hover .q-nm{color:#0f5a63;text-decoration:underline}
+.a3s .q-tb .q-mo{background:#eef4f4;font:800 14pt "SUIT Variable","Pretendard Variable",sans-serif;text-align:center;border-bottom:.6mm solid #14252b;padding-left:0;padding-right:0;padding-top:1.8mm}.q-tb .q-le>td{border-bottom:.6mm solid #14252b}.q-tb .q-em td{vertical-align:middle;height:10mm}
+.q-nm{font-weight:800;font-size:1.2em;line-height:1.3;letter-spacing:-.02em}.qts small,.qm small{color:#4f6067;font-size:.93em}.q-mv{color:#0f5a63}.q-mx{display:grid;grid-template-columns:1fr 1fr;gap:.2mm 3mm;margin-top:1mm}.q-mx span{display:flex;justify-content:space-between;color:#4f6067;font-size:.93em;border-bottom:.15mm solid #e1e8e9}.q-mx b{color:#14252b;font-size:1.08em}.qts .q-es,.qm .q-es{color:#8a5a00}.qts .q-am,.qm .q-am{color:#0f5a63;font-weight:800}
+.q-tb .q-nx{background:#f7fafa}.q-d{font:800 1.5em/1.15 "SUIT Variable","Pretendard Variable",sans-serif;color:#0f5a63}.q-ms{margin-top:1mm;color:#a8322b;font-size:.9em;line-height:1.3}
+.q-h{display:flex;justify-content:space-between;align-items:baseline;gap:2mm}.q-h b{font-size:1.04em}.q-t{font-size:8.6pt;font-weight:700;color:#4f6067;white-space:nowrap}.q-t.done{color:#0f5a63}.q-t.now{background:#f0a81c;color:#14252b;padding:0 1.4mm}.q-t.none,.q-t.hold{color:#6b7c82;font-weight:500}.q-t.wait{color:#a8322b}.q-now{background:#fff6e0;box-shadow:inset 0 0 0 .5mm #f0a81c}.q-tb .q-none{background:#f6f8f8}.q-none .q-h b,.q-no{color:#6b7c82;font-weight:600}.q-s{color:#4f6067;font-size:.95em;line-height:1.36}.q-s b{color:#14252b}.q-w{white-space:nowrap}.q-r+.q-r{border-top:.2mm dashed #b9c6ca;margin-top:.9mm;padding-top:.9mm}.q-x{display:inline-block;width:1.8mm;height:2.8mm;background:#6b5b95;margin-right:1.2mm}
+.qts ul,.qm ul{list-style:none;margin:.6mm 0 0;padding:0}.qts li,.qm li{position:relative;padding-left:3mm;white-space:pre-wrap}.qts li::before,.qm li::before{content:"";position:absolute;left:0;top:.62em;width:1.3mm;height:.35mm;background:#5b6d74}
+.q-un{margin-top:3mm;border:.25mm solid #b9c6ca;padding:2mm 3mm;display:flex;flex-wrap:wrap;gap:.4mm 6mm;font-size:.95em}.q-un>b{flex-basis:100%}.q-un span{cursor:pointer}
+.qm-c{display:block;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:14px 14px 6px;margin:10px 0;font:inherit;font-size:15px;line-height:1.5;color:inherit;cursor:pointer}.qm .q-mx{gap:2px 18px;margin-top:6px}.qm .q-t{font-size:13px}.qm .q-t.now{padding:1px 7px}.qm-n{display:flex;align-items:baseline;gap:10px;padding:10px 0 2px}.qm-s{display:grid;grid-template-columns:7px 1fr;gap:11px;padding:9px 0;border-top:1px solid var(--line2)}.qm-n+.qm-s,.q-mx+.qm-s{margin-top:10px}.qm-s.q-now{margin-left:-8px;margin-right:-8px;padding-left:8px;padding-right:8px;box-shadow:inset 0 0 0 1.5px #f0a81c}.qm-s em{font-style:normal;font-size:13.5px;color:var(--sub);display:block}.qm .q-un{background:var(--paper);border-radius:6px;margin:16px 0;padding:12px 14px;gap:4px 16px;font-size:14.5px}
+@media print{.scr{display:none!important}}
+#a3print .scr,#a3print{display:none}
 @media print{body.a3p>*:not(#a3print){display:none!important}body.a3p{background:#fff;margin:0;padding:0}body.a3p #a3print{display:block}#a3print .a3pg{width:420mm;height:296.5mm;overflow:hidden;break-after:page}#a3print .a3pg:last-child{break-after:auto}}
 @media (max-width:1023px){nav.tabs button[data-t]{font-size:13px;letter-spacing:-.04em}.a3btn .btn{flex:1}}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--raise);color:var(--ink);font-weight:700;padding:12px 18px;border-radius:6px;font-size:14px;z-index:70;opacity:0;pointer-events:none;transition:.2s;box-shadow:var(--sh-pop);border:2px solid var(--navy)}
@@ -1520,20 +1533,23 @@ async function pngDpi(blob, dpi) {
   let r = -1; for (let i = 4; i < 17; i++) { r ^= c[i]; for (let k = 0; k < 8; k++) r = r & 1 ? (r >>> 1) ^ 0xEDB88320 : r >>> 1; } dv.setUint32(17, (r ^ -1) >>> 0);
   return new Blob([u.subarray(0, 33), c, u.subarray(33)], { type: 'image/png' });   // 33 = 서명 8 + IHDR 25
 }
-async function a3Image(btn, fname) {
-  const old = btn.textContent; btn.disabled = true; btn.textContent = '만드는 중…';
+async function a3Image(btn, fname, els) {
+  const old = btn.textContent, L = els || [$('#a3s')]; btn.disabled = true; btn.textContent = '만드는 중…';
   try {
     await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
     if (document.fonts?.ready) await document.fonts.ready;
-    const pc = isPC(), W = pc ? 4961 : 3969, H = pc ? 3508 : 2806, dpi = pc ? 300 : 240, el = $('#a3s');   // 휴대폰은 캔버스 크기 한도 때문에 240dpi
-    const shot = await html2canvas(el, { scale: W / el.offsetWidth, backgroundColor: '#ffffff', windowWidth: 1800, windowHeight: 1300, useCORS: true, logging: false,
-      onclone: (doc) => { const c = doc.getElementById('a3s'); c.style.transform = 'none'; const v = doc.getElementById('a3view'); v.style.overflow = 'visible'; v.classList.remove('offs'); v.firstElementChild.style.width = v.firstElementChild.style.height = 'auto'; } });
-    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.drawImage(shot, 0, 0);
-    const raw = await new Promise(ok => cv.toBlob(ok, 'image/png')); if (!raw) throw new Error('이미지가 너무 커요');
-    const blob = await pngDpi(raw, dpi), name = fname || `입주박람회_A3보고표_${S.a3Year}${S.a3Q ? `_${S.a3Q}분기` : '_연간'}.png`, file = new File([blob], name, { type: 'image/png' });
-    if (!pc && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000);
-    toast('A3 이미지를 저장했어요');
+    const pc = isPC(), W = pc ? 4961 : 3969, H = pc ? 3508 : 2806, dpi = pc ? 300 : 240, files = [];   // 휴대폰은 캔버스 크기 한도 때문에 240dpi
+    const base = fname || `입주박람회_A3보고표_${S.a3Year}${S.a3Q ? `_${S.a3Q}분기` : '_연간'}.png`;
+    for (const [i, el] of L.entries()) {
+      const shot = await html2canvas(el, { scale: W / el.offsetWidth, backgroundColor: '#ffffff', windowWidth: 1800, windowHeight: 1300, useCORS: true, logging: false,
+        onclone: (doc) => { const c = doc.getElementById('a3s'); c.style.transform = 'none'; doc.querySelectorAll('.scr').forEach(x => x.remove()); const ns = doc.createElement('style'); ns.textContent = '*{font-variant-numeric:normal!important}'; doc.head.append(ns); const v = doc.getElementById('a3view'); v.style.overflow = 'visible'; v.classList.remove('offs'); v.firstElementChild.style.width = v.firstElementChild.style.height = 'auto'; } });
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.drawImage(shot, 0, 0);
+      const raw = await new Promise(ok => cv.toBlob(ok, 'image/png')); if (!raw) throw new Error('이미지가 너무 커요');
+      files.push(new File([await pngDpi(raw, dpi)], L.length > 1 ? base.replace(/\.png$/, `_${i + 1}.png`) : base, { type: 'image/png' })); cv.width = shot.width = 1;
+    }
+    if (!pc && navigator.canShare?.({ files })) { try { await navigator.share({ files, title: base }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    for (const f of files) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000); if (files.length > 1) await new Promise(r => setTimeout(r, 400)); }
+    toast(files.length > 1 ? `A3 이미지 ${files.length}장을 저장했어요` : 'A3 이미지를 저장했어요');
   } catch (e) { toast('이미지 저장 실패 · ' + e.message); }
   finally { btn.disabled = false; btn.textContent = old; }
 }
@@ -1558,7 +1574,7 @@ function gtBars(a, G, mw, wide) {
     if (x.kind === 'month') { P.push({ l: l + .3, w: mw - .6, c: x.type + ' x', t: x.type === 'fair' ? `${x.many ? x.cha + '차 ' : '박람회 '}예정` : '초청 예정', d: +x.s }); return; }
     const t = x.type === 'fair' ? `${x.many ? x.cha + '차 ' : ''}${x.t}` : x.type === 'pre' ? `점검 ${x.t}` : x.type === 'inv' ? `초청 ${x.t}` : x.name;
     const min = (x.type === 'extra' ? 3 + [...t].reduce((q, c) => q + (/[ -~]/.test(c) ? 1.5 : 2.5), 0) : 2.9 + [...t].reduce((q, c) => q + (/[ -~]/.test(c) ? 1.32 : 2.5), 0)) * wide;
-    P.push({ l, w: Math.max(min, (G.pos(addDay(x.e, 1)) * mw || 0) - l), c: x.type, t, d: +x.s }); });
+    P.push({ l, w: Math.max(min, (G.pos(addDay(x.e, 1)) * mw || 0) - l), c: x.type + (fairFin(x) ? ' fin' : ''), t, d: +x.s }); });
   const M = mv ? [{ l: mx, w: mw, c: 'move', t: '입주' }] : [], Q = P.sort((x, y) => x.l - y.l || x.d - y.d);
   // 되도록 제 날짜 자리에. 윗줄은 입주 막대를 피하고, 겹쳐서 많이 밀리면 아랫줄로 보낸다
   const run = (two, lim) => { const T = [[], []], out = []; let far = 0;
@@ -1571,8 +1587,9 @@ function gtBars(a, G, mw, wide) {
   const a1 = run(false, 0), lim = mw * .5; if (a1.far <= lim) return { two: false, bars: [...(bg ? [bg] : []), ...a1.out, ...M] };
   return { two: true, bars: [...(bg ? [bg] : []), ...run(true, mw * .2).out, ...M] };
 }
-const GTLG = [['prep', '준비'], ['fair', '박람회 확정'], ['fair x', '박람회 예정 달'], ['pre', '사전점검'], ['move', '입주'], ['inv', '매장 초청행사'], ['extra', '추가 단계']];
-function gtLegend(G) { const has = new Set(G.A.flatMap(a => G.ST.get(a).filter(x => x.on && x.s).map(x => x.type + (x.type === 'fair' && x.kind === 'month' ? ' x' : '')))); return GTLG.filter(([k]) => has.has(k) || k === 'fair' || k === 'move').map(([k, l]) => `<span><b class="gb ${k}"></b>${l}</span>`).join(''); }
+const fairFin = (x) => x.type === 'fair' && x.kind === 'date' && (x.r.done || +x.e < +TODAY);   // 끝난 박람회는 연한 색
+const GTLG = [['prep', '준비'], ['fair fin', '박람회 완료'], ['fair', '박람회 예정'], ['fair x', '박람회 예정 달'], ['pre', '사전점검'], ['move', '입주'], ['inv', '매장 초청행사'], ['extra', '추가 단계']];
+function gtLegend(G) { const has = new Set(G.A.flatMap(a => G.ST.get(a).filter(x => x.on && x.s).map(x => x.type + (fairFin(x) ? ' fin' : x.type === 'fair' && x.kind === 'month' ? ' x' : '')))); return GTLG.filter(([k]) => has.has(k) || k === 'move').map(([k, l]) => `<span><b class="gb ${k}"></b>${l}</span>`).join(''); }
 function gtSheet(Y) {
   const G = gtData(Y), { A, R, Z, hh, cp, cost, amt, n0, n1, kk, RG, n, MS, lead } = G, LW = 145, MW = (404 - LW) / n, d = TODAY, u = Math.max(.72, Math.min(1.12, 34 / Math.max(1, A.length)));
   const one = (L, l, c = '') => `<tr class="${c}"><th>${l}</th><td>${L.length}</td><td><b>${fmt(hh(L))}</b></td><td>${hh(A) ? fmt(hh(L) / hh(A) * 100, 1) + '%' : Z}</td><td>${n0(cp(L))}</td><td>${n1(cost(L))}</td><td>${n0(amt(L))}</td>${['done', 'conf', 'none'].map(k => `<td>${L.filter(a => kk(a) === k).length || Z}</td>`).join('')}</tr>`;
@@ -1582,12 +1599,12 @@ function gtSheet(Y) {
     const c = cost([a]), m = amt([a]), est = !R.get(a).length || R.get(a).some(r => !r.done), B = gtBars(a, G, MW, Math.max(1, u)), ln = [...a.name].length;
     return `<div class="g-r${nw ? ' nw' : ''}${B.two ? ' two' : ''}" data-apt="${a.id}">${nw ? `<div class="g-mo" style="height:calc(${L.length} * 100%)"><div style="height:${(100 / L.length).toFixed(3)}%"><b>${a.m ? a.m + '월' : '미상'}</b><span>${L.length}</span><span>${fmt(hh(L))}</span></div></div>` : ''}<div class="g-nm" style="font-size:calc(${ln > 26 ? 6.3 : ln > 20 ? 7.4 : ln > 15 ? 8.3 : 9.3}pt * var(--gu))">${esc(a.name)}</div><div class="g-rg">${regionOf(a)}</div><div class="g-n" style="width:13.6mm">${n0(a.hh)}</div><div class="g-n" style="width:11.5mm"><b>${n0(capaOf({ hh: a.hh }))}</b></div><div class="g-n${est && c ? ' est' : ''}" style="width:12.5mm">${c ? `${est ? '<s>예상</s> ' : ''}<b>${fmt(c, 1)}</b>` : Z}</div><div class="g-n am" style="width:10.7mm">${m ? fmt(m) : ''}</div><div class="g-t">${B.bars.map(p => `<div class="gb ${p.c}${p.low ? ' low' : ''}" style="left:${p.l.toFixed(2)}mm;width:${p.w.toFixed(2)}mm">${p.w > 8 || p.c !== 'prep' ? p.t : ''}</div>`).join('')}</div></div>`; }).join('');
   const by = (f) => MS.map((k, i) => `<div style="width:${MW}mm">${f(k, i) || ''}</div>`).join(''), of = (k) => k.y === Y ? A.filter(a => a.m === k.m) : [];
-  const foot = (l, f) => `<div class="g-f"><div style="width:${LW}mm">${l}</div>${by(f)}</div>`;
+  const foot = (l, f, T) => `<div class="g-f"><div class="g-ft" style="width:${LW}mm"><span>${l}</span>${T ? `<em>합계</em>${[13.6, 11.5, 12.5, 10.7].map((w, i) => `<b style="width:${w}mm">${T[i] || ''}</b>`).join('')}` : ''}</div>${by(f)}</div>`;
   // 그 달에 박람회를 여는 단지 (q: 날짜 확정 여부). 같은 달에 두 번 해도 한 곳
   const inM = (k, q) => A.filter(a => G.ST.get(a).some(x => x.type === 'fair' && x.s && (x.kind === 'date') === q && x.s.getFullYear() === k.y && x.s.getMonth() + 1 === k.m));
   const two = (k, f) => { const c = inM(k, true), p = inM(k, false).filter(a => !c.includes(a)); return `${c.length ? `<b>${f(c)}</b>` : ''}${p.length ? ` <s>(${f(p)})</s>` : ''}`; };
   const ft = foot('박람회 확정 단지 <s>(예정 달만 정한 곳)</s>', k => two(k, L => L.length)) + foot('박람회 확정 세대수 <s>(예정 달만 정한 곳)</s>', k => two(k, L => fmt(hh(L))))
-    + foot('CAPA <s>(입주월 기준)</s>', k => of(k).length ? fmt(cp(of(k))) : '') + foot('비용 <s>/</s> 판매 <s>(입주월 기준)</s>', k => { const L = of(k); return L.length ? `${cost(L) ? fmt(cost(L), 1) : '<s>–</s>'} <s>/</s> ${amt(L) ? `<b>${fmt(amt(L))}</b>` : '<s>–</s>'}` : ''; });
+    + foot('CAPA <s>(입주월 기준)</s>', k => of(k).length ? fmt(cp(of(k))) : '', ['', n0(cp(A))]) + foot('비용 <s>/</s> 판매 <s>(입주월 기준)</s>', k => { const L = of(k); return L.length ? `${cost(L) ? fmt(cost(L), 1) : '<s>–</s>'} <s>/</s> ${amt(L) ? `<b>${fmt(amt(L))}</b>` : '<s>–</s>'}` : ''; }, ['', '', n1(cost(A)), n0(amt(A))]);
   const tp = G.pos(d) * MW, td = tp >= 0 && tp < n * MW ? `<div class="g-td" style="left:${(LW + tp).toFixed(2)}mm"><b>오늘 ${d.getMonth() + 1}/${d.getDate()}</b></div>` : '';
   return `<div class="a3s gts" id="a3s" style="--gu:${u.toFixed(3)}"><div class="g-top"><div><h1>${Y}년 입주 단지 진행 일정</h1><p>금액 단위 백만원. CAPA = 세대수 × 5% × 1천만원. 세종은 대전에 포함. ${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} 충청영업팀<br>비용의 「예상」은 박람회가 끝나기 전 금액, 판매는 끝난 박람회의 합계</p><div class="g-lg">${gtLegend(G)}</div></div>${tab}</div>
     <div class="g-g"><div class="g-h"><div class="g-h0" style="width:${LW}mm"><span style="width:10mm">입주</span><span style="width:7mm" class="r">단지</span><span style="width:12mm" class="r">세대 계</span><span style="width:55.8mm">아파트</span><span style="width:10mm">지역</span><span style="width:13.6mm" class="r">세대수</span><span style="width:11.5mm" class="r">CAPA</span><span style="width:12.5mm" class="r">비용</span><span style="width:10.7mm" class="r">판매</span></div>${MS.map(k => `<div class="${k.y !== Y ? 'o' : ''}" style="width:${MW}mm${n > 15 ? ';font-size:10pt' : n > 13 ? ';font-size:10.8pt' : ''}">${k.y !== Y ? yy(k.y) + '.' : ''}${k.m}월</div>`).join('')}</div>
@@ -1601,19 +1618,106 @@ function gtMobile(Y) {
     const B = gtBars({ ...a, mg: a.mg }, { ...G, ST: { get: () => G.ST.get(a) } }, 100 / n, .28);
     return `${nw ? `<div class="gm-m"><b>${a.m ? a.m + '월 입주' : '입주월 미상'}</b><span class="num">${L.length}곳, ${fmt(G.hh(L))}세대</span></div>` : ''}<button class="gm-r" data-apt="${a.id}"><span class="gm-n"><b>${esc(a.name)}</b><small class="num">${regionOf(a)}, ${fmt(a.hh)}세대${c ? `, ${est ? '예상 ' : ''}비용 ${fmt(c, 1)}` : ''}${m ? `, 판매 ${fmt(m)}` : ''}</small><small>${esc(when(a)).replace(/&amp;/g, '&')}</small></span><span class="gm-t">${line}${B.bars.filter(p => p.c !== 'un').map(p => `<i class="gb ${p.c}${p.low ? ' low' : ''}" style="left:${p.l.toFixed(2)}%;width:${p.w.toFixed(2)}%"></i>`).join('')}</span></button>`; }).join('')}</div>`;
 }
+/* ---------- 분기 세부 자료: 단계별 표 (입주월 기준 / 박람회월 기준) ---------- */
+const QST = { done: '완료', now: '진행 중', next: '예정', plan: '예정 달', wait: '실적 대기', none: '미정', hold: '보류' };
+function qtData(Y, Q, by) {
+  const MS = [Q * 3 - 2, Q * 3 - 1, Q * 3], T = +TODAY, rg = ['대전', '충남', '충북', '기타'], fair = by === 'fair', list = [];
+  const inQ = (d) => d.getFullYear() === Y && MS.includes(d.getMonth() + 1);
+  if (fair) {
+    const lone = DB.events.filter(e => e.tag !== '사전점검' && e._s && inQ(e._s) && !DB.apts.some(a => a.id === e.aptId || a._ev.includes(e)));   // 단지와 연결 안 된 가구박람회 등
+    [...DB.apts, ...lone.map(e => ({ lone: e.id, name: e.name, hh: e.hh || null, y: e.y, m: null, sido: e.region || '', sigungu: '', dong: '', mg: {}, _ev: [e] }))].forEach(a => { const S0 = stepsOf(a); S0.filter(x => x.type === 'fair' && x.s && inQ(x.s)).forEach(x => list.push({ a, S0, only: x, m: x.s.getMonth() + 1, o: +x.s + (x.kind === 'month' ? 31 * DAY : 0) })); });
+    list.sort((x, y) => x.m - y.m || x.o - y.o || (y.a.hh || 0) - (x.a.hh || 0));
+  } else {
+    DB.apts.filter(a => a.y === Y && MS.includes(a.m)).forEach(a => list.push({ a, S0: stepsOf(a), m: a.m }));
+    list.sort((x, y) => x.m - y.m || rg.indexOf(regionOf(x.a)) - rg.indexOf(regionOf(y.a)) || (y.a.hh || 0) - (x.a.hh || 0));
+  }
+  const dm = (d, o) => `${!o || o.getFullYear() !== d.getFullYear() ? yy(d.getFullYear()) + '.' : ''}${d.getMonth() + 1}/${d.getDate()}`;
+  const span = (x) => `<span class="q-w">${sp0(x)}</span>`, sp0 = (x) => +x.s === +x.e ? dm(x.s) : `${dm(x.s)}~${x.s.getMonth() === x.e.getMonth() && x.s.getFullYear() === x.e.getFullYear() ? x.e.getDate() : dm(x.e, x.s)}`;
+  const st = (x) => !x.s ? 'none' : x.type === 'fair' && x.r.done ? 'done' : +x.e < T ? x.type === 'fair' ? x.kind === 'month' ? 'plan' : 'wait' : x.kind === 'month' && x.type !== 'move' ? 'plan' : 'done' : x.kind === 'month' && x.type !== 'move' ? 'plan' : +x.s <= T ? 'now' : 'next';
+  list.forEach(it => {
+    const { a, S0 } = it, F = S0.filter(x => x.type === 'fair'), N = notesOf(a), hold = a.mg.status === '보류', L = it.only ? [it.only] : F;
+    const nt = (k) => { const n = N.filter(x => x.k === k); return n.length ? `<ul>${n.map(x => `<li>${esc(x.t)}</li>`).join('')}</ul>` : ''; };
+    const head = (t, k) => `<div class="q-h"><b>${t}</b><span class="q-t ${k}">${QST[k]}</span></div>`;
+    const C = {}, cell = (k, s, h) => { C[k] = { s, h }; };
+    // 준비: 앞으로 할 박람회가 있으면 그 박람회의 준비
+    const p0 = S0.find(x => x.type === 'prep'), base = it.only || F.filter(x => x.s && !x.r.done && +x.e >= T).sort((x, y) => x.s - y.s)[0] || F.filter(x => x.s).sort((x, y) => y.s - x.s)[0];
+    const pp = p0.kind === 'date' ? p0 : base ? { type: 'prep', kind: 'auto', s: addDay(base.s, -30), e: addDay(base.s, -1) } : p0, ps = st(pp);
+    const ex = S0.filter(x => x.type === 'extra').map(x => `<div class="q-r">${head(`<i class="q-x"></i>${esc(x.name)}${x.s ? ' ' + span(x) : ''}`, st(x))}${nt(x.k)}</div>`).join('');
+    const stray = N.filter(n => !S0.some(x => x.k === n.k)).map(n => `<li>${esc(n.t)}</li>`).join('');
+    cell('prep', ps, head(pp.s ? span(pp) : '박람회 날짜 후', ps) + nt('prep') + ex + (stray ? `<ul>${stray}</ul>` : ''));
+    // 박람회
+    const one = (x) => { const r = x.r, e = r.e, q = e || r.fr || {}, k = hold && !x.s ? 'hold' : st(x), c = evCost(r.c), sh = e?.shops?.length ? shopGroup(e.shops).sort((p, w) => (w.a || 0) - (p.a || 0)) : null, sl = e ? [...(e.stores?.dp || []), ...(e.stores?.dept || [])] : normStores(r.fr?.stores);
+      const place = [q.host, q.venue].filter(v => v && v !== '미정').map(esc).join(', ');
+      return `<div class="q-r">${head(`${x.many || x.cha > 1 ? x.cha + '차 ' : ''}${x.kind === 'date' ? span(x) : x.kind === 'month' ? `${yy(x.y)}년 ${x.t}` : '날짜 미정'}`, k)}${place ? `<div class="q-s">${place}</div>` : ''}${e?.amt != null ? `<div><span class="q-am">판매 ${fmt(e.amt)}</span> <small>${e.cnt != null ? fmt(e.cnt) + '건' : ''}${e.target ? `${e.cnt != null ? ', ' : ''}목표 ${fmt(e.target)}의 ${fmt(e.amt / e.target * 100)}%` : ''}</small></div>` : ''}${c != null ? `<div class="q-s">${r.done ? '비용' : '예상 비용'} <b class="${r.done ? '' : 'q-es'}">${fmt(c, 1)}</b> (${COSTK.filter(([f]) => r.c[f]).map(([f]) => `${{ costCe: 'CE', costDvm: 'DVM', costPromo: '판촉', costEtc: '기타' }[f]} ${fmt(r.c[f], 1)}`).join(', ')})</div>` : ''}${sh || sl.length ? `<div class="q-s">${sh ? sh.map(s => `<span class="q-w">${esc(s.s)} <b>${s.a != null ? fmt(s.a) : '–'}</b></span>`).join(', ') : sl.map(s => `<span class="q-w">${esc(s)}</span>`).join(', ')}</div>` : ''}${nt(x.k)}</div>`; };
+    const FS = L.map(x => hold && !x.s ? 'hold' : st(x));
+    cell('fair', FS.includes('now') ? 'now' : FS.every(k => k === 'none' || k === 'hold') ? 'none' : '', L.map(one).join('') + (it.only ? F.filter(x => x !== it.only && x.s).map(x => `<div class="q-r q-s">${x.cha}차 ${x.kind === 'date' ? span(x) : `${yy(x.y)}년 ${x.t}`} ${QST[st(x)]}${x.r.e?.amt != null ? `, 판매 <b>${fmt(x.r.e.amt)}</b>` : ''}</div>`).join('') : ''));
+    for (const k of ['pre', 'move', 'inv']) { const x = S0.find(z => z.type === k), s = st(x), t = x.kind === 'date' ? span(x) : x.kind === 'month' ? `${yy(x.y)}년 ${x.t}` : '';
+      cell(k, s, (t ? head(t, s) : `<span class="q-no">${k === 'inv' ? '계획 없음' : '미정'}</span>`) + (x.stores?.length ? `<div class="q-s">${x.stores.map(esc).join(', ')}</div>` : '') + nt(k)); }
+    // 다음 일정과 빠진 입력
+    const nx = S0.filter(x => x.s && x.type !== 'prep' && +x.e >= T && !(x.type === 'fair' && x.r.done)).sort((x, y) => (x.kind === 'month' ? +x.e : +x.s) - (y.kind === 'month' ? +y.e : +y.s))[0];
+    const nn = nx && (nx.type === 'inv' ? '초청행사' : nx.type === 'fair' ? nx.name : esc(nx.name)), R = L.map(x => x.r), cs = R.map(r => evCost(r.c)).filter(v => v != null), live = a.m && new Date(a.y, a.m, 0) >= TODAY && !hold && !a.lone;
+    const miss = !live ? [] : [[!F.some(x => x.s), '박람회 날짜'], [F.some(x => st(x) === 'wait'), '박람회 실적'], [!cs.length, '비용'], [R.some(r => r.done && !r.e.target), '목표']].filter(x => x[0]).map(x => x[1]);
+    it.next = nx ? `<div class="q-d">${nx.kind === 'month' ? `${nx.s.getFullYear() !== TODAY.getFullYear() ? yy(nx.y) + '.' : ''}${nx.t}` : +nx.s <= T ? '진행 중' : `D-${Math.round((nx.s - TODAY) / DAY)}`}</div><b>${nn}</b>${nx.kind === 'month' ? '' : `<div class="q-s">${dm(nx.s)}</div>`}` : '';
+    it.miss = miss.length ? `<div class="q-ms scr">입력 필요<br><b>${miss.join(', ')}</b></div>` : '';
+    it.hh = a.hh || 0; it.cap = capaOf({ hh: a.hh }) || 0; it.cost = cs.reduce((t, v) => t + v, 0); it.amt = R.reduce((t, r) => t + (r.e?.amt || 0), 0); it.est = R.some(r => !r.done && evCost(r.c) != null);
+    it.k = it.only ? it.only.r.done ? 'done' : it.only.kind === 'date' ? 'conf' : 'none' : (() => { const k = kindOf(a); return k === 'done' || k === 'conf' ? k : 'none'; })(); it.C = C;
+    const v = (n, f = 0) => n ? fmt(n, f) : '–';
+    it.name = `<div class="q-nm">${esc(a.name)}</div><small>${it.only && a.m ? `<b class="q-mv">${a.y !== Y ? yy(a.y) + '년 ' : ''}${a.m}월 입주</b> ` : ''}${esc([/^(대전|세종)/.test(sidoS(a.sido)) || a.lone ? sidoS(a.sido) : sidoS(a.sido), a.sigungu, a.dong].filter(Boolean).join(' '))}</small><div class="q-mx"><span>세대수<b>${v(it.hh)}</b></span><span>CAPA<b>${v(it.cap)}</b></span><span>비용<b class="${it.est ? 'q-es' : ''}">${it.cost ? (it.est ? '예상 ' : '') + fmt(it.cost, 1) : '–'}</b></span><span>판매<b class="q-am">${v(it.amt)}</b></span></div>`;
+  });
+  const un = fair ? DB.apts.filter(a => a.y === Y && a.m && noDate(a) && !stepsOf(a).some(x => x.type === 'fair' && x.s)).sort(aptSortFn) : [];
+  return { Y, Q, by, fair, MS, list, un };
+}
+const QCOL = [['prep', '준비', 55], ['fair', '박람회', 91], ['pre', '사전점검', 45], ['move', '입주', 46], ['inv', '매장 초청행사', 0]];
+const qtHit = (a) => a.lone ? `data-ev="${a.lone}"` : `data-apt="${a.id}"`;
+function qtPage(D, rows, i, n, u, tail) {   // rows: [{ m, it | null }]
+  const { Y, Q, MS, list, fair, un } = D, d = TODAY, nx = list.some(x => x.next || x.miss);
+  const sm = (l, L, c = '') => { const t = (k) => L.reduce((s, x) => s + x[k], 0), z = (v, f = 0) => v ? fmt(v, f) : '–', k = (q) => L.filter(x => x.k === q).length || '–'; return `<tr class="${c}"><th>${l}</th><td>${L.length || '–'}</td><td><b>${z(t('hh'))}</b></td><td>${z(t('cap'))}</td><td>${z(t('cost'), 1)}</td><td>${z(t('amt'))}</td><td>${k('done')}</td><td>${k('conf')}</td><td>${k('none')}</td></tr>`; };
+  let b = '';
+  for (let j = 0; j < rows.length; j++) { const { m, it } = rows[j], first = !j || rows[j - 1].m !== m, last = j === rows.length - 1 || rows[j + 1].m !== m, sp = rows.filter(r => r.m === m).length;
+    const mo = first ? `<td class="q-mo" rowspan="${sp}">${m}월</td>` : '';
+    b += it ? `<tr class="${last ? 'q-le' : ''}" ${qtHit(it.a)}>${mo}<td>${it.name}</td>${nx ? `<td class="q-nx">${it.next || '<span class="q-no">–</span>'}${it.miss}</td>` : ''}${QCOL.map(([k]) => `<td class="${it.C[k].s === 'now' ? 'q-now' : it.C[k].s === 'none' ? 'q-none' : ''}">${it.C[k].h}</td>`).join('')}</tr>` : `<tr class="q-le q-em">${mo}<td colspan="${nx ? 7 : 6}" class="q-no">${fair ? '날짜가 정해진 박람회 없음' : '입주 단지 없음'}</td></tr>`; }
+  return `<div class="a3s qts" style="--qu:${u}"><div class="q-top"><div><h1>${Y}년 ${Q}분기 ${fair ? '박람회' : '단지별'} 세부 내역${n > 1 ? ` <small>${i + 1}/${n}</small>` : ''}</h1><p>${fair ? '박람회월' : '입주월'} 기준, 금액 단위 백만원. 매장 옆 숫자는 매장별 판매. ${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} 충청영업팀</p><div class="q-lg"><span class="q-t done">완료</span><span class="q-t now">진행 중</span><span class="q-t next">예정</span><span class="q-t none">미정</span></div></div>
+    <table class="q-sm"><tr><th></th><th>${fair ? '박람회' : '단지'}</th><th>세대수</th><th>CAPA</th><th>비용</th><th>판매</th><th>박람회 완료</th><th>예정</th><th>미정</th></tr>${MS.map(m => sm(m + '월', list.filter(x => x.m === m))).join('')}${sm(Q + '분기', list, 'q-su')}</table></div>
+    <div class="q-b"><table class="q-tb"><colgroup><col style="width:15mm"><col style="width:60mm">${nx ? '<col style="width:30mm">' : ''}${QCOL.map(([k, , w]) => `<col${w ? ` style="width:${w}mm"` : ''}>`).join('')}</colgroup><thead><tr><th>${fair ? '박람회' : '입주'}</th><th>아파트</th>${nx ? '<th>다음 일정</th>' : ''}${QCOL.map(([k, l]) => `<th>${l}<i style="background:${STEPC[k]}"></i></th>`).join('')}</tr></thead><tbody>${b}</tbody></table>${tail && un.length ? qtUn(un) : ''}</div></div>`;
+}
+const qtUn = (un) => `<div class="q-un"><b>박람회 날짜 미정 ${un.length}곳</b>${un.map(a => `<span data-apt="${a.id}">${esc(a.name)} <small>${a.m}월 입주, ${fmt(a.hh)}</small></span>`).join('')}</div>`;
+// 한 장에 들어가면 글자를 키워 채우고, 넘치면 달이 바뀌는 곳을 우선해 여러 장으로 나눈다
+function qtPages(Y, Q, by) {
+  const D = qtData(Y, Q, by), rows = D.MS.flatMap(m => { const L = D.list.filter(x => x.m === m); return L.length ? L.map(it => ({ m, it })) : [{ m, it: null }]; });
+  const box = document.createElement('div'); box.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden'; document.body.append(box);
+  const fit = (R, u, tail) => { box.innerHTML = qtPage(D, R, 0, 1, u, tail); const b = $('.q-b', box); return b.scrollHeight <= b.clientHeight + 1; };
+  const best = (R, tail) => { for (let u = 1.1; u > .91; u -= .03) if (fit(R, u, tail)) return u; return 0; };
+  let out = []; const u1 = best(rows, true);
+  if (u1) out = [[rows, u1, true]];
+  else { let i = 0; while (i < rows.length) { let j = i + 1; while (j < rows.length && fit(rows.slice(i, j + 1), .97, false)) j++;
+      if (j < rows.length) { let c = j; while (c > i && rows[c - 1].m === rows[c].m) c--; if (c - i >= (j - i) * .45) j = c; }
+      const R = rows.slice(i, j); let u = best(R, false); for (let v = .88; !u && v > .4; v -= .04) if (fit(R, v, false)) u = v; out.push([R, u || .4, false]); i = j; }
+    const l = out[out.length - 1]; if (D.un.length) { const u = best(l[0], true); if (u) { l[1] = u; l[2] = true; } else out.push([[], 1, true]); } }
+  box.remove(); return out.map(([R, u, t], i) => qtPage(D, R, i, out.length, u.toFixed(2), t));
+}
+function qtMobile(Y, Q, by) {
+  const D = qtData(Y, Q, by);
+  return `<div class="qm">${D.MS.map(m => { const L = D.list.filter(x => x.m === m); return `<div class="gm-m"><b>${m}월 ${D.fair ? '박람회' : '입주'}</b><span class="num">${L.length ? `${L.length}${D.fair ? '회' : '곳'}, ${fmt(L.reduce((t, x) => t + x.hh, 0))}세대` : '없음'}</span></div>${L.map(it => `<button class="qm-c" ${qtHit(it.a)}>${it.name}${it.next ? `<div class="qm-n">${it.next}</div>` : ''}${QCOL.filter(([k]) => it.C[k].s !== 'none' || k === 'fair' || it.C[k].h.includes('<ul>') || it.C[k].h.includes('q-r')).map(([k, l]) => `<div class="qm-s${it.C[k].s === 'now' ? ' q-now' : ''}"><i style="background:${STEPC[k]}"></i><div><em>${l}</em>${it.C[k].h}</div></div>`).join('')}</button>`).join('')}`; }).join('')}${D.un.length ? qtUn(D.un) : ''}</div>`;
+}
 function vGantt() {
   const ys = repYears(), pc = document.body.classList.contains('pc');
   if (!S.gtYear || !ys.includes(S.gtYear)) { const t = TODAY.getFullYear() + (TODAY.getMonth() >= 9 ? 1 : 0); S.gtYear = ys.includes(t) ? t : ys[ys.length - 1]; }
-  const Y = S.gtYear, i = ys.indexOf(Y), un = DB.apts.filter(a => a.y === Y && a.m && noDate(a)), nm = un.filter(a => !stepsOf(a).some(x => x.type === 'fair' && x.s)).length;
+  const Y = S.gtYear, i = ys.indexOf(Y), Q = S.gtQ || 0, by = S.gtBy || 'move', un = DB.apts.filter(a => a.y === Y && a.m && noDate(a)), nm = un.filter(a => !stepsOf(a).some(x => x.type === 'fair' && x.s)).length;
   return `<div class="pagehead a3head"><div class="skh"><button class="ynav" data-gy="${ys[i - 1] || ''}" ${i > 0 ? '' : 'disabled'} aria-label="이전 연도">◀</button><h2>${Y}년</h2><button class="ynav" data-gy="${ys[i + 1] || ''}" ${i < ys.length - 1 ? '' : 'disabled'} aria-label="다음 연도">▶</button>${nm ? `<span class="fact">박람회 미정 <b class="num">${nm}</b>곳</span>` : ''}${pc && !S.edit ? '<span class="fact">단지를 누르면 세부 내역이 나와요</span>' : ''}</div>
-    <div class="a3btn">${S.edit && un.length ? '<button class="btn" data-bulk>박람회 예정 달 넣기</button>' : ''}<button class="btn" id="a3Print">A3 인쇄</button><button class="btn pri" id="a3Img">A3 이미지 저장</button></div></div>
-    ${pc ? '' : gtMobile(Y)}<div class="a3view${pc ? '' : ' offs'}" id="a3view"${pc ? '' : ' aria-hidden="true"'}><div class="a3box">${gtSheet(Y)}</div></div>`;
+    <div class="gsegs"><div class="a3seg" role="group" aria-label="연간 또는 분기 선택">${['연간', '1분기', '2분기', '3분기', '4분기'].map((t, i) => `<button data-gq="${i}" class="${i === Q ? 'on' : ''}" aria-pressed="${i === Q}">${t}</button>`).join('')}</div>${Q ? `<div class="a3seg" role="group" aria-label="기준 선택">${[['move', '입주월 기준'], ['fair', '박람회월 기준']].map(([k, t]) => `<button data-gb="${k}" class="${k === by ? 'on' : ''}" aria-pressed="${k === by}">${t}</button>`).join('')}</div>` : ''}</div>
+    <div class="a3btn">${S.edit && un.length ? '<button class="btn" data-bulk>박람회 예정 달 넣기</button>' : ''}${Q && pc ? '<button class="btn" id="gqAll">1~4분기 모두 인쇄</button>' : ''}<button class="btn" id="a3Print">A3 인쇄</button><button class="btn pri" id="a3Img">A3 이미지 저장</button></div></div>
+    ${pc ? '' : Q ? qtMobile(Y, Q, by) : gtMobile(Y)}<div class="a3view${pc ? '' : ' offs'}" id="a3view"${pc ? '' : ' aria-hidden="true"'}><div class="a3box">${Q ? `<div class="qpages" id="a3s">${qtPages(Y, Q, by).join('')}</div>` : gtSheet(Y)}</div></div>`;
 }
 function bindGantt(v) {
-  const el = $('#a3s', v), hd = $('.gm-h', v); if (hd) hd.style.setProperty('--gmt', $('header.top').offsetHeight - 1 + 'px'); scaleA3(); document.fonts?.ready.then(() => { if (el.isConnected) scaleA3(); });
+  const Q = S.gtQ || 0, by = S.gtBy || 'move', hd = $('.gm-h', v); if (hd) hd.style.setProperty('--gmt', $('header.top').offsetHeight - 1 + 'px'); scaleA3();
+  if (!bindGantt.ok) document.fonts?.ready.then(() => { bindGantt.ok = 1; const el = $('#a3s'); if (!el?.isConnected || S.tab !== 'gantt') return; if (S.gtQ) el.innerHTML = qtPages(S.gtYear, S.gtQ, S.gtBy || 'move').join(''); scaleA3(); });
   $$('[data-gy]', v).forEach(b => b.onclick = () => { if (b.dataset.gy) { S.gtYear = +b.dataset.gy; render(); } });
-  $('#a3Img', v).onclick = (e) => a3Image(e.currentTarget, `입주단지_진행일정_${S.gtYear}.png`);
-  $('#a3Print', v).onclick = () => a3Print([el.cloneNode(true)]);
+  $$('[data-gq]', v).forEach(b => b.onclick = () => { S.gtQ = +b.dataset.gq; render(); });
+  $$('[data-gb]', v).forEach(b => b.onclick = () => { S.gtBy = b.dataset.gb; render(); });
+  const pages = () => Q ? $$('#a3s > .a3s') : [$('#a3s')];
+  $('#a3Img', v).onclick = (e) => a3Image(e.currentTarget, Q ? `입주단지_세부내역_${S.gtYear}_${Q}분기_${by === 'fair' ? '박람회월' : '입주월'}.png` : `입주단지_진행일정_${S.gtYear}.png`, pages());
+  $('#a3Print', v).onclick = () => a3Print(pages().map(x => x.cloneNode(true)));
+  const all = $('#gqAll', v); if (all) all.onclick = () => a3Print([1, 2, 3, 4].flatMap(q => qtPages(S.gtYear, q, by)).map(h => { const t = document.createElement('div'); t.innerHTML = h; return t.firstElementChild; }));
 }
 
 function aptPanel(base, rows) {
