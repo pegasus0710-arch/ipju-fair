@@ -1558,7 +1558,8 @@ function gtData(Y) {
   const B = a3Base(Y), A = B.A.slice().sort((x, y) => (x.m || 99) - (y.m || 99) || ['대전', '충남', '충북', '기타'].indexOf(regionOf(x)) - ['대전', '충남', '충북', '기타'].indexOf(regionOf(y)) || (y.hh || 0) - (x.hh || 0));
   const ST = new Map(A.map(a => [a, stepsOf(a)])), ix = (d) => (d.getFullYear() - Y) * 12 + d.getMonth();   // 그 해 1월 = 0
   const all = [...ST.values()].flat().filter(x => x.on && x.s);
-  const lead = Math.min(3, Math.max(0, -Math.min(0, ...all.map(x => ix(x.s))))), tail = Math.min(2, Math.max(0, ...all.filter(x => x.type === 'inv' || x.type === 'extra').map(x => ix(x.e) - 11)));
+  // 자동으로 잡은 준비 기간 때문에 앞 달을 늘리지는 않는다 (막대는 왼쪽 끝에서 시작)
+  const lead = Math.min(3, Math.max(0, -Math.min(0, ...all.filter(x => x.type !== 'prep' || x.kind === 'date').map(x => ix(x.s))))), tail = Math.min(2, Math.max(0, ...all.filter(x => x.type === 'inv' || x.type === 'extra').map(x => ix(x.e) - 11)));
   const n = 12 + lead + tail, pos = (d) => ix(d) + lead + (d.getDate() - 1) / new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
   return { ...B, A, ST, lead, tail, n, pos, MS: Array.from({ length: n }, (_, i) => { const m = i - lead; return { m: (m + 12) % 12 + 1, y: Y + Math.floor(m / 12) }; }) };
 }
@@ -1941,7 +1942,7 @@ function viewUnit(a, o) {
   const cost = sumOf(r => evCost(r.c)), amt = sumOf(r => r.e?.amt ?? null), est = R.some(r => !r.done && evCost(r.c) != null);
   // 진행 일정: 날짜 순. 날짜 없는 박람회는 입주 바로 앞에
   const mv = a.m ? new Date(a.y, a.m - 1, 1) : new Date(a.y, 11, 31), key = (x) => x.s ? +x.s : x.type === 'fair' ? +mv - 1 : 9e15;
-  const L = stepsOf(a).filter(x => x.kind !== 'none' || x.type === 'fair' || N.some(n => n.k === x.k)).filter(x => x.type !== 'prep' || x.kind === 'date' || N.some(n => n.k === 'prep')).sort((x, y) => key(x) - key(y));
+  const L = stepsOf(a).filter(x => x.kind !== 'none' || x.type === 'fair' || x.type === 'extra' || N.some(n => n.k === x.k)).filter(x => x.type !== 'prep' || x.kind === 'date' || N.some(n => n.k === 'prep')).sort((x, y) => key(x) - key(y));
   const nt = (k) => N.filter(n => n.k === k).map(n => `<p>${esc(n.t)}</p>`).join('');
   const sched = L.map(x => `<li><i style="background:${STEPC[x.type]}"></i><div><b>${esc(x.name)}</b><span class="num">${x.type === 'fair' && x.kind === 'none' && mg.status === '보류' ? '보류' : stepWhen(x)}</span>${x.type === 'fair' && (x.r.e || x.r.fr) ? `<small>${esc([(x.r.e || x.r.fr).host, (x.r.e || x.r.fr).venue].filter(Boolean).join(', '))}</small>` : ''}${x.stores?.length ? `<small>${esc(x.stores.join(', '))}</small>` : ''}${nt(x.k)}</div></li>`).join('');
   const stray = N.filter(n => !stepsOf(a).some(x => x.k === n.k)).map(n => `<p>${esc(n.t)}</p>`).join('');
