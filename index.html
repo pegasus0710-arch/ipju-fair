@@ -657,8 +657,26 @@ async function kdf(pw, salt, iter) {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey({name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
 }
+// 사이트(Pages)는 저장 뒤 1~2분 늦게 바뀌므로 저장소에서 바로 읽고, 안 되면 사이트 파일을 쓴다
+async function blobSha(text) { const b = new TextEncoder().encode(text), h = new TextEncoder().encode(`blob ${b.length}\0`), u = new Uint8Array(h.length + b.length); u.set(h); u.set(b, h.length);
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-1', u))].map(x => x.toString(16).padStart(2, '0')).join(''); }
+async function fetchBox() {
+  const r = repoInfo();
+  if (r.owner && r.repo) {
+    try {
+      const ac = new AbortController(), t = setTimeout(() => ac.abort(), 5000);
+      const res = await fetch(`https://api.github.com/repos/${r.owner}/${r.repo}/contents/data.enc.json?ref=main&t=${Date.now()}`, { cache: 'no-store', signal: ac.signal, headers: { Accept: 'application/vnd.github.raw+json', ...(r.token ? { Authorization: `Bearer ${r.token}` } : {}) } });
+      if (res.ok) { const x = await res.text(); clearTimeout(t); return { box: JSON.parse(x), sha: await blobSha(x) }; }
+      clearTimeout(t);
+    } catch (e) { /* 아래에서 사이트 파일로 */ }
+  }
+  const x = await (await fetch('data.enc.json?t=' + Date.now(), { cache: 'no-store' })).text();
+  return { box: JSON.parse(x), sha: await blobSha(x) };
+}
 async function decrypt(pw) {
-  const box = await (await fetch('data.enc.json?t=' + Date.now(), {cache: 'no-store'})).json();
+  const { box, sha } = await fetchBox(); const d = await openBox(box, pw); SHA = sha; return d;
+}
+async function openBox(box, pw) {
   const key = await kdf(pw, ub64(box.salt), box.iter);
   const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: ub64(box.iv)}, key, ub64(box.ct));
   return JSON.parse(new TextDecoder().decode(pt));
@@ -729,7 +747,15 @@ function aptRounds(a) {
   return [...repFairs(a).map(e => ({ cha: e.cha || 1, e, c: e, done: e._done })),
     ...(a.mg.fairs || []).filter(fr => !fairEvent(a, fr) && (fr.host || fr.venue || fr.stores || fr.cost)).map(fr => ({ cha: fr.cha, fr, c: fr.cost || {}, done: false }))];
 }
-function syncAptFairs(markDirty) {
+// 박람회 수정 화면에서 바꾼 내용을 단지의 차수 일정에도 적어 둔다 (안 그러면 단지 쪽 옛 일정이 다시 덮어씀)
+function roundFromEvent(e, oldCha) {
+  const a = e.fromApt && DB.apts.find(x => x.id === e.fromApt), fr = a && (a.mg?.fairs || []).find(f => f.cha === oldCha);
+  if (!fr) return;
+  if ((e.cha || 1) !== oldCha && a.mg.fairs.some(f => f !== fr && f.cha === (e.cha || 1))) e.cha = oldCha;   // 이미 있는 차수로는 못 바꿈
+  Object.assign(fr, { cha: e.cha || 1, date: `${String(e.y).slice(2)}.${e.date || ''}`, host: e.host || '', venue: e.venue || '', stores: [...(e.stores?.dp || []), ...(e.stores?.dept || [])].join(', ') });
+  a.mg.fairs.sort((x, y) => x.cha - y.cha); S.dirty.add(a.id);
+}
+function syncAptFairs(only) {   // only: 방금 고친 단지 id (저장 대상으로 표시)
   DB.apts.forEach(a => {
     migrateAptFairs(a);
     (a.mg.fairs || []).forEach(fr => {
@@ -740,18 +766,19 @@ function syncAptFairs(markDirty) {
           moveIn: `${String(a.y).slice(2)}.${String(a.m || '').padStart(2, '0')}`, region: [sidoS(a.sido), a.sigungu, a.dong].filter(Boolean).join(' ') };
         DB.events.push(e);
       }
-      if (e.fromApt === a.id) {   // 입주단지 관리에서 만든 일정만 맞춤 (실적이 들어간 뒤엔 날짜를 건드리지 않음)
+      if (e.fromApt === a.id) {   // 입주단지에서 만든 일정만 맞춤
         e.cha = fr.cha;
-        if (!evDone(e)) Object.assign(e, { y: f.y, m: f.m, date: f.date, days: f.days, host: fr.host || e.host, venue: fr.venue || e.venue });
+        Object.assign(e, { y: f.y, m: f.m, date: f.date, days: f.days, host: fr.host || null, venue: fr.venue || null });
+        ['host', 'venue'].forEach(k => { if (e[k] == null) delete e[k]; });
         const st = normStores(fr.stores || a.mg.stores);
-        if (st.length && (!e.stores || !evDone(e))) e.stores = { type: '당사', dp: st.filter(x => !DEPTS.test(x)), dept: st.filter(x => DEPTS.test(x)) };
+        if (st.length && (!e.stores || !evDone(e))) e.stores = { type: e.stores?.type || '당사', dp: st.filter(x => !DEPTS.test(x)), dept: st.filter(x => DEPTS.test(x)) };
       }
-      if (markDirty) S.dirty.add(e.id);
+      if (only === a.id) S.dirty.add(e.id);
     });
   });
 }
 function prep() {
-  syncAptFairs(false);
+  syncAptFairs();
   DB.events.forEach(e => {
     e._s = startDate(e); e._e = endDate(e);
     e._done = e.amt != null || e.cnt != null || e.closeAmt != null || ((e.tag === '사전점검' || e.tag === '내부') && e._e < TODAY);
@@ -1505,10 +1532,17 @@ function editEvent(e, isNew) {
   <div class="formbar">${isNew ? '<span></span>' : '<button class="btn danger" id="delEv">삭제</button>'}<div style="display:flex;gap:8px"><button class="btn" id="cancel">취소</button><button class="btn pri" id="apply">적용</button></div></div>`);
   bindShopEditor();
   $('#cancel').onclick = closeSheet;
-  if (!isNew) $('#delEv').onclick = () => { if (!confirm('이 박람회를 삭제할까요?')) return; DB.events = DB.events.filter(x => x !== e); S.dirty.add(e.id); afterEdit('삭제했습니다'); };
+  if (!isNew) $('#delEv').onclick = () => { if (!confirm('이 박람회를 삭제할까요?')) return; DB.events = DB.events.filter(x => x !== e); S.dirty.add(e.id);
+    const oa = e.fromApt && DB.apts.find(x => x.id === e.fromApt); if (oa) { oa.mg.fairs = (oa.mg.fairs || []).filter(f => f.cha !== (e.cha || 1)); if (!oa.mg.fairs.length) delete oa.mg.fairs; S.dirty.add(oa.id); }
+    afterEdit('삭제했습니다'); };
   $('#apply').onclick = () => {
     const fd = Object.fromEntries(new FormData($('#ef')));
     if (!fd.name.trim()) return toast('단지 / 박람회명을 입력하세요');
+    const pd = parseFairDate(fd.date, numOrNull(fd.y)), oldCha = e.cha || 1;
+    if (e.fromApt && !pd) return toast('일정을 27.1/16~17 또는 1/16~17처럼 입력하세요');
+    if (pd && fd.date.trim() !== (e.date || '')) {   // 날짜가 바뀌면 연·월·기간도 맞춤
+      fd.y = String(pd.y); fd.m = String(pd.m); if (/^[^,]*$/.test(fd.date)) { fd.date = pd.date; fd.days = String(pd.days); }
+    }
     const nums = ['y', 'm', 'days', 'cha', 'hh', 'target', 'amt', 'cnt', 'unit', 'closeCnt', 'closeAmt', 'dvmCnt', 'dvmAmt', 'costCe', 'costDvm', 'costPromo', 'costEtc'];
     for (const [k, v] of Object.entries(fd)) { if (k.startsWith('st') || k === 'shops') continue; const val = nums.includes(k) ? numOrNull(v) : (v.trim() || null); if (val == null) delete e[k]; else e[k] = val; }
     if (e.unit == null && e.amt != null && e.cnt) e.unit = Math.round(e.amt / e.cnt * 10) / 10;
@@ -1519,7 +1553,7 @@ function editEvent(e, isNew) {
     delete e.shops_; const s = { type: fd.stType || '', dp: listOf(fd.stDp), dept: listOf(fd.stDept) };
     if (s.type || s.dp.length || s.dept.length) e.stores = s; else delete e.stores;
     e.cha = e.cha || 1;
-    if (isNew) DB.events.push(e);
+    if (isNew) DB.events.push(e); else roundFromEvent(e, oldCha);
     S.dirty.add(e.id); afterEdit(isNew ? '추가했습니다' : '적용했습니다');
   };
 }
@@ -1621,12 +1655,14 @@ function editApt(a, isNew) {
     const gone = (a.mg.fairs || []).filter(o => !keep.some(f => f.cha === o.cha));
     let kept = 0;
     gone.forEach(o => { const ev = DB.events.find(x => x.fromApt === a.id && (x.cha || 1) === o.cha); if (!ev) return; if (evDone(ev)) { kept++; return; } DB.events = DB.events.filter(x => x !== ev); S.dirty.add(ev.id); });
+    keep.filter(f => !f.date).forEach(f => { const ev = DB.events.find(x => x.fromApt === a.id && (x.cha || 1) === f.cha); if (!ev) return;
+      if (evDone(ev)) { kept++; f.date = `${String(ev.y).slice(2)}.${ev.date}`; return; } DB.events = DB.events.filter(x => x !== ev); S.dirty.add(ev.id); });
     if (keep.length) m.fairs = keep;
     a.mg = m;
     if (kept) toast('실적이 입력된 박람회는 일정에서 지우지 않았어요');
     if (isNew) DB.apts.push(a);
     S.dirty.add(a.id);
-    syncAptFairs(true);
+    syncAptFairs(a.id);
     Object.entries(COSTS).forEach(([k, c]) => { let e;
       if (k.startsWith('ev:')) e = DB.events.find(x => x.id === k.slice(3));
       else { const f = FAIRS[+k.slice(3)], fr = f && (a.mg.fairs || []).find(x => x.cha === f.cha); e = fr && fairEvent(a, fr);
@@ -1637,7 +1673,9 @@ function editApt(a, isNew) {
   };
 }
 let saveTimer = null;
+const LATER = new Set();   // 저장이 진행되는 동안 새로 고친 항목
 function afterEdit(msg) {
+  if (SAVE.busy) S.dirty.forEach(id => LATER.add(id));
   closeSheet(); prep(); render();
   const r = repoInfo();
   if (r.token && r.owner && r.repo) { toast(msg + ' · 자동 저장 중…'); clearTimeout(saveTimer); saveTimer = setTimeout(saveGitHub, 600); }
@@ -1676,26 +1714,49 @@ function ghSettings() {
   $('#gSave').onclick = () => { const fd = Object.fromEntries(new FormData($('#gf'))); ls(TKEY, JSON.stringify({ owner: fd.owner.trim(), repo: fd.repo.trim(), token: fd.token.trim() })); SAVE.err = null; closeSheet(); render();
     if (S.dirty.size) saveGitHub(); else toast('자동 저장을 켰습니다 · 이제 「적용」만 누르면 저장됩니다'); };
 }
+// 다른 PC나 다른 창에서 먼저 저장한 내용 위에, 여기서 고친 것만 얹는다
+function mergeOnto(latest, ids) {
+  for (const k of ['events', 'apts']) {
+    const mine = new Map(DB[k].map(x => [x.id, x]));
+    const out = latest[k].flatMap(x => { const y = mine.get(x.id); if (ids.has(x.id)) return y ? [y] : [];
+      if (y) { Object.keys(y).forEach(q => { if (!q.startsWith('_')) delete y[q]; }); return [Object.assign(y, x)]; }   // 열려 있는 수정 화면이 같은 항목을 계속 가리키게
+      return [x]; });
+    const have = new Set(latest[k].map(x => x.id));
+    DB[k].forEach(x => { if (ids.has(x.id) && !have.has(x.id)) out.push(x); });
+    latest[k] = out;
+  }
+  return latest;
+}
 async function saveGitHub() {
   const r = repoInfo();
   if (!r.token || !r.owner || !r.repo) return ghSettings();
+  if (SAVE.busy) { clearTimeout(saveTimer); saveTimer = setTimeout(saveGitHub, 700); return; }   // 앞 저장이 끝난 뒤 이어서
+  const sent = new Set(S.dirty);
   SAVE.busy = true; SAVE.err = null; renderTabs();
   try {
     const api = `https://api.github.com/repos/${r.owner}/${r.repo}/contents/data.enc.json`;
     const H = { Authorization: `Bearer ${r.token}`, Accept: 'application/vnd.github+json' };
-    const cur = await fetch(api + '?ref=main&t=' + Date.now(), { headers: H, cache: 'no-store' });
-    if (!cur.ok) throw new Error('파일 조회 실패 (' + cur.status + ')');
-    const sha = (await cur.json()).sha;
-    const content = await encrypt(cleanDB());
-    const res = await fetch(api, { method: 'PUT', headers: { ...H, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: `데이터 수정 (${S.dirty.size}건)`, content: btoa(unescape(encodeURIComponent(content))), sha, branch: 'main' }) });
+    let merged = false, res;
+    for (let n = 0; n < 3; n++) {
+      const cur = await fetch(api + '?ref=main&t=' + Date.now(), { headers: H, cache: 'no-store' });
+      if (!cur.ok) throw new Error('파일 조회 실패 (' + cur.status + ')');
+      const cj = await cur.json();
+      if (SHA && cj.sha !== SHA) {
+        const txt = new TextDecoder().decode(ub64(cj.content.replace(/\s/g, '')));
+        DB = mergeOnto(await openBox(JSON.parse(txt), PW), new Set([...sent, ...S.dirty])); SHA = cj.sha; merged = true; prep();
+      }
+      const content = await encrypt(cleanDB());
+      res = await fetch(api, { method: 'PUT', headers: { ...H, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: `데이터 수정 (${sent.size}건)`, content: btoa(unescape(encodeURIComponent(content))), sha: cj.sha, branch: 'main' }) });
+      if (res.status !== 409) { if (res.ok) SHA = (await res.json()).content?.sha || await blobSha(content); break; }
+    }
     if (!res.ok) throw new Error('저장 실패 (' + res.status + ')');
-    DB.meta.updated = cleanDB().meta.updated; S.dirty.clear();
+    DB.meta.updated = cleanDB().meta.updated; if (!LATER.size) S.dirty.clear(); else S.dirty = new Set(LATER); LATER.clear();
     const t = new Date(); SAVE = { busy: false, err: null, last: `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}` };
     prep(); render();
-    toast('GitHub에 저장했습니다 · 1~2분 뒤 모든 기기에 반영');
+    toast(merged ? '저장했습니다 · 다른 곳에서 먼저 저장한 내용도 합쳤습니다' : 'GitHub에 저장했습니다 · 다른 기기는 새로고침하면 보입니다');
   } catch (err) {
-    const bad = /40[134]/.test(err.message);
+    const bad = /40[134]/.test(err.message); LATER.clear();
     SAVE = { busy: false, last: SAVE.last, err: bad ? '열쇠가 틀렸거나 기간 만료' : '연결 실패 · 다시 저장' };
     toast(err.message + (bad ? ' · 열쇠가 틀렸거나 기간이 끝났습니다' : ' · 잠시 뒤 「다시 저장」을 눌러 주세요')); render();
   }
