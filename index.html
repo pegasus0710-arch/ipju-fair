@@ -571,7 +571,7 @@ body:not(.pc) .ptb{font-size:14px}body:not(.pc) .ptb th,body:not(.pc) .ptb td{pa
 .z-m>.z-mh{background:#0f3f47;color:#fff;font:800 12.5pt/1.35 "SUIT Variable","Pretendard Variable",sans-serif;text-align:center;padding:1.2mm}.z-m>.z-mh0{font-size:9pt;padding-top:2mm}
 .z-l,.z-v,.z-f{line-height:3.3mm;border-bottom:.2mm solid #d8e0e2}.z-l{font-weight:700;font-size:8pt;background:#f3f7f7}.z-f{text-align:right;font-size:9pt}
 .z-v{display:grid;grid-template-columns:1.35fr .9fr .75fr;text-align:right;font-size:8.3pt;white-space:nowrap;letter-spacing:-.02em}
-.z-m>.z-sh{font-size:7pt;color:#4f6067;background:#f3f7f7;font-weight:500;line-height:2.8mm}.z-m>.z-ms{background:#e1ebec;font-weight:750}.z-m>.z-last{border-bottom:.5mm solid #14252b}.z-m>.z-ap{border-bottom:0;padding-top:2mm}
+.z-m>.z-sh{font-size:7pt;color:#4f6067;background:#f3f7f7;font-weight:500;line-height:2.8mm}.z-m>.z-ms{background:#e1ebec;font-weight:750}.z-m>.z-cu{background:#f3f7f7;font-weight:600}.z-m>.z-v.z-cu{font-size:7pt;letter-spacing:-.035em;padding-left:.3mm;grid-template-columns:1.36fr .9fr .8fr}.z-cu s{font-size:.86em}.z-m>.z-last{border-bottom:.5mm solid #14252b}.z-m>.z-ap{border-bottom:0;padding-top:2mm}
 .z-m>.z-col{padding:.9mm .8mm;display:flex;flex-direction:column;gap:calc(.7mm*var(--u));overflow:hidden}.z-m>.z-em{align-items:center;color:#5f7077;padding-top:5mm;background:#fafcfc;font-size:8.5pt}
 .z-c{flex:none;border:.2mm solid #c3cfd2;border-top:1.1mm solid #b9c6ca;min-height:calc(27.6mm*var(--u));padding:calc(.8mm*var(--u)) 1.1mm calc(.7mm*var(--u));cursor:pointer}.z-c.done{border-top-color:#0f5a63}.z-c.conf{border-top-color:#f0a81c}.z-c:hover{outline:.5mm solid #0f5a63}
 .a3s .z-c h3{font-weight:800;font-size:calc(8.9pt*var(--u));line-height:1.17;letter-spacing:-.035em;overflow-wrap:anywhere;min-height:calc(6.8mm*var(--u));display:flex;align-items:center}
@@ -1387,7 +1387,7 @@ function vA3() {
   const qtab = `<table class="z-q"><thead><tr><th>구분</th><th>세대수 (단지)</th>${RG.map(r => `<th>${r}</th>`).join('')}<th>CAPA</th><th>비용</th><th>판매</th>${['done', 'conf', 'none'].map(k => `<th>${K(k)}${kindLabel(k)}</th>`).join('')}</tr></thead><tbody>${[1, 2, 3, 4, 5].map(qrow).join('')}</tbody></table>`;
   // 월별 지역
   const MM = Array.from({ length: 12 }, (_, i) => i + 1), of = (m) => A.filter(a => a.m === m);
-  const mrow = (l, cls, f) => `<div class="z-l ${cls}">${l}</div>` + MM.map(m => { const L = of(m).filter(f); return `<div class="z-v ${cls}">${L.length ? `<span><b>${fmt(hh(L))}</b> <s>(${L.length})</s></span><span>${n0(cp(L))}</span><span>${n1(cost(L))}</span>` : ''}</div>`; }).join('');
+  const mrow = (l, cls, f, cum) => `<div class="z-l ${cls}">${l}</div>` + MM.map(m => { const L = cum ? A.filter(a => a.m && a.m <= m) : of(m).filter(f); return `<div class="z-v ${cls}">${L.length ? `<span><b>${fmt(hh(L))}</b> <s>(${L.length})</s></span><span>${n0(cp(L))}</span><span>${n1(cost(L))}</span>` : ''}</div>`; }).join('');
   // 단지 카드
   const row = (l, v, c = '') => `<div class="z-w ${c}"><span class="z-t">${l}</span><span class="z-d">${v || Z}</span></div>`;
   const two = (a, b, c, d) => `<div class="z-w"><span><em>${a}</em> ${b}</span><span><em>${c}</em> ${d}</span></div>`;
@@ -1400,9 +1400,9 @@ function vA3() {
         + (r.done ? two('비용', b(c), '판매', b(n0(e.amt))) : row('비용', c === Z ? '' : `<em>예상</em> <b>${c}</b>`)); }).join('')}</div></div>`; };
   const unk = A.filter(a => !a.m).length, d = TODAY;
   const sheet = `<div class="a3s" id="a3s"><div class="z-h"><div><h1>${Y}년 입주 단지와 박람회</h1><p>금액 단위 백만원, 괄호는 단지 수. CAPA = 세대수 × 5% × 1천만원<br>월별 표의 박람회 줄만 박람회를 여는 달 기준, 나머지는 입주월 기준<br>비용은 예상 포함. 세종은 대전에 포함.${unk ? ` 입주월 미상 ${unk}곳은 연계에만 포함.` : ''} ${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} 충청영업팀</p></div>${qtab}</div>
-    <div class="z-m" style="grid-template-rows:repeat(${RG.length + 4},auto) minmax(0,1fr)"><div class="z-mh z-mh0">구분</div>${MM.map(m => `<div class="z-mh">${m}월</div>`).join('')}
+    <div class="z-m" style="grid-template-rows:repeat(${RG.length + 5},auto) minmax(0,1fr)"><div class="z-mh z-mh0">구분</div>${MM.map(m => `<div class="z-mh">${m}월</div>`).join('')}
     <div class="z-l z-sh">지역</div>${'<div class="z-v z-sh"><span>세대수(단지)</span><span>CAPA</span><span>비용</span></div>'.repeat(12)}
-    ${RG.map(r => mrow(r, '', a => regionOf(a) === r)).join('')}${mrow('월계', 'z-ms', () => true)}
+    ${RG.map(r => mrow(r, '', a => regionOf(a) === r)).join('')}${mrow('월계', 'z-ms', () => true)}${mrow('누계', 'z-cu', null, true)}
     <div class="z-l z-last">박람회</div>${MM.map(m => `<div class="z-f z-last">${FM[m].n ? `<b>${FM[m].hh ? fmt(FM[m].hh) : '–'}</b> <s>(${FM[m].n})</s>` : ''}</div>`).join('')}
     <div class="z-l z-ap">입주<br>아파트</div>${MM.map(m => of(m).length ? `<div class="z-col">${of(m).map(card).join('')}</div>` : '<div class="z-col z-em">입주 없음</div>').join('')}</div></div>`;
   return `<div class="pagehead a3head"><div class="skh"><button class="ynav" data-a3="${ys[yi - 1] || ''}" ${yi > 0 ? '' : 'disabled'} aria-label="이전 연도">◀</button><h2>${Y}년</h2><button class="ynav" data-a3="${ys[yi + 1] || ''}" ${yi < ys.length - 1 ? '' : 'disabled'} aria-label="다음 연도">▶</button><span class="fact">가로 A3 한 장</span></div>
