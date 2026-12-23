@@ -887,7 +887,7 @@ const years = () => [...new Set(DB.events.map(e => e.y))].sort();
 const sidoS = (s) => ({'대전광역시': '대전', '충청북도': '충북', '충청남도': '충남', '세종특별자치시': '세종'})[s] || s;
 
 /* ---------- nav ---------- */
-const TABS = [['home', '현황'], ['gantt', '간트 차트'], ['apt', '입주단지'], ['plan', '일정'], ['list', '실적'], ['rep', '보고표'], ['a3', 'A3 보고표']];
+const TABS = [['home', '현황'], ['gantt', '연간계획'], ['apt', '입주단지'], ['plan', '일정'], ['list', '실적'], ['rep', '보고표'], ['a3', 'A3 보고표']];
 // 보고표 두 탭은 기본으로 숨긴다. 현황 맨 아래 스위치를 켠 기기에서만 보인다
 const HIDE = ['rep', 'a3'];
 let REPON = false; try { REPON = localStorage.getItem('ipju_rep_tabs') === '1'; } catch (e) {}
@@ -1606,7 +1606,7 @@ function gtSheet(Y) {
   const ft = foot('박람회 확정 단지 <s>(예정 달만 정한 곳)</s>', k => two(k, L => L.length)) + foot('박람회 확정 세대수 <s>(예정 달만 정한 곳)</s>', k => two(k, L => fmt(hh(L))))
     + foot('CAPA <s>(입주월 기준)</s>', k => of(k).length ? fmt(cp(of(k))) : '', ['', n0(cp(A))]) + foot('비용 <s>/</s> 판매 <s>(입주월 기준)</s>', k => { const L = of(k); return L.length ? `${cost(L) ? fmt(cost(L), 1) : '<s>–</s>'} <s>/</s> ${amt(L) ? `<b>${fmt(amt(L))}</b>` : '<s>–</s>'}` : ''; }, ['', '', n1(cost(A)), n0(amt(A))]);
   const tp = G.pos(d) * MW, td = tp >= 0 && tp < n * MW ? `<div class="g-td" style="left:${(LW + tp).toFixed(2)}mm"><b>오늘 ${d.getMonth() + 1}/${d.getDate()}</b></div>` : '';
-  return `<div class="a3s gts" id="a3s" style="--gu:${u.toFixed(3)}"><div class="g-top"><div><h1>${Y}년 입주 단지 진행 일정</h1><p>금액 단위 백만원. CAPA = 세대수 × 5% × 1천만원. 세종은 대전에 포함. ${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} 충청영업팀<br>비용의 「예상」은 박람회가 끝나기 전 금액, 판매는 끝난 박람회의 합계</p><div class="g-lg">${gtLegend(G)}</div></div>${tab}</div>
+  return `<div class="a3s gts" id="a3s" style="--gu:${u.toFixed(3)}"><div class="g-top"><div><h1>${Y}년 입주 단지 연간계획</h1><p>금액 단위 백만원. CAPA = 세대수 × 5% × 1천만원. 세종은 대전에 포함. ${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} 충청영업팀<br>비용의 「예상」은 박람회가 끝나기 전 금액, 판매는 끝난 박람회의 합계</p><div class="g-lg">${gtLegend(G)}</div></div>${tab}</div>
     <div class="g-g"><div class="g-h"><div class="g-h0" style="width:${LW}mm"><span style="width:10mm">입주</span><span style="width:7mm" class="r">단지</span><span style="width:12mm" class="r">세대 계</span><span style="width:55.8mm">아파트</span><span style="width:10mm">지역</span><span style="width:13.6mm" class="r">세대수</span><span style="width:11.5mm" class="r">CAPA</span><span style="width:12.5mm" class="r">비용</span><span style="width:10.7mm" class="r">판매</span></div>${MS.map(k => `<div class="${k.y !== Y ? 'o' : ''}" style="width:${MW}mm${n > 15 ? ';font-size:10pt' : n > 13 ? ';font-size:10.8pt' : ''}">${k.y !== Y ? yy(k.y) + '.' : ''}${k.m}월</div>`).join('')}</div>
     <div class="g-gr" style="left:${LW}mm">${MS.map((k, i) => `<i style="left:${(i * MW).toFixed(2)}mm" class="${i && (i === lead || i === lead + 12) ? 'y' : ''}"></i>`).join('')}</div>${td}${rows}${ft}</div></div>`;
 }
@@ -1715,7 +1715,7 @@ function bindGantt(v) {
   $$('[data-gq]', v).forEach(b => b.onclick = () => { S.gtQ = +b.dataset.gq; render(); });
   $$('[data-gb]', v).forEach(b => b.onclick = () => { S.gtBy = b.dataset.gb; render(); });
   const pages = () => Q ? $$('#a3s > .a3s') : [$('#a3s')];
-  $('#a3Img', v).onclick = (e) => a3Image(e.currentTarget, Q ? `입주단지_세부내역_${S.gtYear}_${Q}분기_${by === 'fair' ? '박람회월' : '입주월'}.png` : `입주단지_진행일정_${S.gtYear}.png`, pages());
+  $('#a3Img', v).onclick = (e) => a3Image(e.currentTarget, Q ? `입주단지_세부내역_${S.gtYear}_${Q}분기_${by === 'fair' ? '박람회월' : '입주월'}.png` : `입주단지_연간계획_${S.gtYear}.png`, pages());
   $('#a3Print', v).onclick = () => a3Print(pages().map(x => x.cloneNode(true)));
   const all = $('#gqAll', v); if (all) all.onclick = () => a3Print([1, 2, 3, 4].flatMap(q => qtPages(S.gtYear, q, by)).map(h => { const t = document.createElement('div'); t.innerHTML = h; return t.firstElementChild; }));
 }
@@ -1998,15 +1998,15 @@ function drawUnit(focus) {
   const when = (p, o, l) => o.mode === 'date' ? inp(p + '.date', o.date, { ph: '27.3/5~6', l: l + ' 날짜' }) + `<small class="uh" data-dh="${p}">${dHint(o.date)}</small>` : o.mode === 'month' ? mon(p + '.month', o.month, l + ' 예정 달') : '';
   let body = '';
   if (tab === 'sched') {
-    const row = (k, type, name, ctl, dt, sum, has) => `<tr><td class="g"><button type="button" class="uck ${has ? (U.off.has(k) ? '' : 'on') : 'no'}" data-g="${k}" role="checkbox" aria-checked="${has && !U.off.has(k)}" aria-label="${esc(name)} 간트 표시"${has ? '' : ' disabled title="날짜를 정하면 표시할 수 있어요"'}></button></td><td class="n"><i style="background:${STEPC[type]}"></i>${esc(name)}</td><td>${ctl}</td><td class="d">${dt}</td><td class="s">${sum}</td></tr>`;
+    const row = (k, type, name, ctl, dt, sum, has) => `<tr><td class="g"><button type="button" class="uck ${has ? (U.off.has(k) ? '' : 'on') : 'no'}" data-g="${k}" role="checkbox" aria-checked="${has && !U.off.has(k)}" aria-label="${esc(name)} 계획표 표시"${has ? '' : ' disabled title="날짜를 정하면 표시할 수 있어요"'}></button></td><td class="n"><i style="background:${STEPC[type]}"></i>${esc(name)}</td><td>${ctl}</td><td class="d">${dt}</td><td class="s">${sum}</td></tr>`;
     const f0 = U.R.some(x => x.mode === 'date' && x.date.trim() || x.mode === 'month' && x.month);
-    body = `<table class="ust2"><thead><tr><th class="g">간트 표시</th><th>단계</th><th>일정 정하기</th><th>날짜</th><th>요약</th></tr></thead><tbody>
+    body = `<table class="ust2"><thead><tr><th class="g">계획표 표시</th><th>단계</th><th>일정 정하기</th><th>날짜</th><th>요약</th></tr></thead><tbody>
       ${row('prep', 'prep', '준비', seg('prep.mode', U.prep.mode, [['auto', '자동'], ['date', '직접 입력']]), U.prep.mode === 'auto' ? '<span class="uo">박람회 30일 전부터</span>' : when('prep', U.prep, '준비'), '', U.prep.mode === 'date' ? U.prep.date : f0)}
       ${U.R.map((x, i) => { const c = rCost(x); return row('f' + x.cha, 'fair', `박람회 ${x.cha}차`, seg(`R.${i}.mode`, x.mode, [['none', '미정'], ['month', '달만'], ['date', '날짜 확정']]), when(`R.${i}`, x, `박람회 ${x.cha}차`), `${esc([x.host, x.venue].filter(Boolean).join(', '))}${c != null ? `${x.host || x.venue ? ', ' : ''}${numOrNull(x.v.amt) != null ? '' : '예상 '}비용 ${fmt(c, 1)}` : ''}${numOrNull(x.v.amt) != null ? `, 판매 ${fmt(numOrNull(x.v.amt))}` : ''} <button type="button" class="more" data-ut="r${i}">내용 입력</button>`, true); }).join('')}
-      ${row('pre', 'pre', '사전점검', seg('pre.mode', U.pre.mode, [['none', '미정'], ['date', '날짜 확정']]), when('pre', U.pre, '사전점검'), U.pre.mode === 'none' ? '미정이면 간트에 표시 안 됨' : '', U.pre.mode === 'date')}
+      ${row('pre', 'pre', '사전점검', seg('pre.mode', U.pre.mode, [['none', '미정'], ['date', '날짜 확정']]), when('pre', U.pre, '사전점검'), U.pre.mode === 'none' ? '미정이면 계획표에 표시 안 됨' : '', U.pre.mode === 'date')}
       ${row('move', 'move', '입주', '<small>단지 정보에서 가져옴</small>', `<span class="uo">${info.y}년 ${info.m || '–'}월</span>`, '', !!info.m)}
       ${row('inv', 'inv', '매장 초청행사', seg('inv.mode', U.inv.mode, [['none', '안 함'], ['month', '달만'], ['date', '날짜 확정']]), when('inv', U.inv, '매장 초청행사'), U.inv.mode === 'none' ? '' : `${esc(U.inv.stores.join(', '))} <button type="button" class="more" data-pick="inv">매장 선택</button>`, U.inv.mode !== 'none')}
-      ${U.extra.map((x, i) => `<tr><td class="g"><button type="button" class="uck ${x.on ? 'on' : ''}" data-gx="${i}" role="checkbox" aria-checked="${!!x.on}" aria-label="간트 표시"></button></td><td class="n"><i style="background:${STEPC.extra}"></i>${inp(`extra.${i}.name`, x.name, { ph: '단계 이름', l: '단계 이름' })}</td><td><small>직접 추가한 단계</small></td><td class="d">${inp(`extra.${i}.date`, x.date, { ph: '27.2/10', l: '날짜' })}<small class="uh" data-dh="extra.${i}">${dHint(x.date)}</small></td><td class="s"><button type="button" class="more" data-delx="${i}">삭제</button></td></tr>`).join('')}
+      ${U.extra.map((x, i) => `<tr><td class="g"><button type="button" class="uck ${x.on ? 'on' : ''}" data-gx="${i}" role="checkbox" aria-checked="${!!x.on}" aria-label="계획표 표시"></button></td><td class="n"><i style="background:${STEPC.extra}"></i>${inp(`extra.${i}.name`, x.name, { ph: '단계 이름', l: '단계 이름' })}</td><td><small>직접 추가한 단계</small></td><td class="d">${inp(`extra.${i}.date`, x.date, { ph: '27.2/10', l: '날짜' })}<small class="uh" data-dh="extra.${i}">${dHint(x.date)}</small></td><td class="s"><button type="button" class="more" data-delx="${i}">삭제</button></td></tr>`).join('')}
       </tbody></table><button type="button" class="more ua" id="uAddX">＋ 단계 추가</button>
       <h4>세부내역 입력 <small>단계를 고르고 준비할 일이나 진행 내용을 적어요. 한 단계에 여러 개도 넣을 수 있어요</small></h4>
       ${U.notes.map((n, i) => `<div class="unt">${sel(`notes.${i}.k`, n.k, [['', '단계 선택'], ...uSteps()], '단계')}<textarea data-b="notes.${i}.t" rows="1" placeholder="내용 입력" aria-label="세부내역">${esc(n.t)}</textarea><button type="button" class="more" data-deln="${i}">삭제</button></div>`).join('')}<button type="button" class="more ua" id="uAddN">＋ 세부내역 추가</button>`;
@@ -2123,7 +2123,7 @@ const noDate = (a) => a._ev.length === 0 && !['done', 'hold'].includes(kindOf(a)
 function openBulk(Y) {
   const A = DB.apts.filter(a => a.y === Y && a.m && noDate(a)).sort(aptSortFn), cur = (a) => (a.mg.fairs || []).find(f => !f.date)?.month || '';
   const opts = (a) => { const b = a.y * 12 + a.m - 1, L = [['', '미정']]; for (let i = b - 8; i <= b; i++) L.push([`${yy(Math.floor(i / 12))}.${i % 12 + 1}`, `${i % 12 + 1 > a.m || Math.floor(i / 12) < a.y ? yy(Math.floor(i / 12)) + '년 ' : ''}${i % 12 + 1}월`]); const c = cur(a); if (c && !L.some(x => x[0] === c)) L.push([c, c]); return L.map(([v, t]) => `<option value="${v}"${v === c ? ' selected' : ''}>${t}</option>`).join(''); };
-  openSheet(`<h3>박람회 예정 달 넣기</h3><p class="ubp">${Y}년 입주 단지 중 박람회 날짜가 없는 ${A.length}곳이에요. 달만 골라 두면 간트 차트에 점선으로 나와요. 날짜가 정해지면 단지를 눌러 바꾸세요.</p>
+  openSheet(`<h3>박람회 예정 달 넣기</h3><p class="ubp">${Y}년 입주 단지 중 박람회 날짜가 없는 ${A.length}곳이에요. 달만 골라 두면 연간계획에 점선으로 나와요. 날짜가 정해지면 단지를 눌러 바꾸세요.</p>
     <table class="tbl num ubt"><thead><tr><th class="l">입주</th><th class="l">단지</th><th class="l">지역</th><th>세대</th><th class="l">박람회 예정</th></tr></thead><tbody>${A.map(a => `<tr><td class="l">${a.m}월</td><td class="l"><b>${esc(a.name)}</b></td><td class="l">${regionOf(a)}</td><td>${fmt(a.hh)}</td><td class="l"><select data-bk="${a.id}" aria-label="${esc(a.name)} 박람회 예정 달">${opts(a)}</select></td></tr>`).join('') || '<tr><td colspan="5" class="l empty">날짜가 없는 단지가 없어요</td></tr>'}</tbody></table>
     <div class="formbar"><span></span><div style="display:flex;gap:8px"><button class="btn" id="cancel">취소</button><button class="btn pri" id="apply">적용</button></div></div>`);
   $('#cancel').onclick = () => closeSheet();
