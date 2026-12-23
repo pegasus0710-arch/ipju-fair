@@ -65,7 +65,7 @@ header.top small{color:var(--mute);font-size:12.5px;font-family:var(--mono);lett
 .ghost{background:var(--raise2);border:0;border-radius:10px;height:36px;padding:0 12px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:var(--sh-raise2)}
 .ghost:active{box-shadow:var(--sh-press);background:var(--press)}
 main{max-width:1080px;margin:0 auto;padding:16px 16px calc(92px + env(safe-area-inset-bottom))}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--paper);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--paper);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,auto);padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button[data-t]{border:0;border-top:4px solid transparent;background:none;height:60px;padding:0 2px 4px;font:650 14px var(--head);color:var(--sub);cursor:pointer;white-space:nowrap}
 nav.tabs button[data-t].on{color:var(--ink);font-weight:800;border-top-color:var(--navy)}
 .side-only{display:none}
@@ -555,6 +555,31 @@ body:not(.pc) .ptb{font-size:14px}body:not(.pc) .ptb th,body:not(.pc) .ptb td{pa
 .rnd .sum{font-weight:700}.rnd .gr th{padding-top:18px;font-weight:750;color:var(--ink);border-bottom:1px solid var(--ink)}.rnd .gr small{font-weight:400;color:var(--sub)}
 @media (max-width:1023px){.rnd{font-size:13.5px}.rnd th,.rnd td{padding-left:4px;padding-right:4px}.rnd thead th{font-size:13px}.rnd thead .km{display:none}.rnd td.tx{font-size:12.5px}}
 .rmat tbody tr.mbar th{background:var(--paper);padding:14px 2px 7px;font:750 14.5px var(--head);border-left:0;border-right:0;position:static;max-width:none}.rmat tr.mbar small{font:400 12.5px var(--mono);color:var(--sub);margin-left:8px}
+/* ===== A3 보고표 ===== */
+.a3head{align-items:center}.a3head .skh{align-items:center}.a3btn{display:flex;gap:8px}
+.a3view{overflow:auto}.a3box{overflow:hidden;margin:0 auto;box-shadow:0 0 0 1px var(--line);background:#fff}
+.a3s{--u:1;width:420mm;height:297mm;padding:6.5mm 7mm 5mm;background:#fff;color:#14252b;font:400 8pt/1.35 "Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;overflow:hidden;word-break:keep-all;transform-origin:0 0;letter-spacing:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.a3s *{margin:0;box-sizing:border-box}.a3s i,.a3s em,.a3s s,.a3s u{font-style:normal;text-decoration:none}.a3s i{color:#9fb0b5}.a3s em,.a3s s{color:#4f6067;font-weight:400}
+.a3s h1,.a3s h3,.a3s b,.a3s th{font-family:"SUIT Variable","Pretendard Variable",sans-serif}.a3s b{font-weight:750}.a3s .z-v b,.a3s .z-f b{font-family:inherit;font-weight:750}.a3s .z-ms b{font-weight:800}
+.a3s .z-k{display:inline-block;width:2.2mm;height:2.6mm;margin-right:.7mm;vertical-align:-.3mm}.z-k.done{background:#0f5a63}.z-k.conf{background:#f0a81c}.z-k.none{background:#fff;border:.3mm solid #8fa2a8}
+.z-h{display:flex;justify-content:space-between;align-items:flex-end;gap:12mm;border-bottom:.6mm solid #14252b;padding-bottom:1.4mm}
+.a3s .z-h h1{font-size:22pt;font-weight:800;line-height:1;letter-spacing:-.02em;white-space:nowrap}.a3s .z-h p{color:#4f6067;font-size:7.6pt;margin-top:2mm;line-height:1.4}
+.z-q{border-collapse:collapse;width:282mm;font-size:9pt;line-height:3.35mm}.z-q th,.z-q td{text-align:right;padding:.24mm 1.6mm;border-bottom:.2mm solid #d8e0e2;white-space:nowrap}.z-q td{font-weight:600}.z-q .z-g{font-weight:400}
+.z-q thead th{font-size:8.2pt;font-weight:600;color:#4f6067;border-bottom:.35mm solid #14252b}.z-q tr>th:first-child{text-align:left;font-weight:800}.z-q .z-sum>*{background:#e1ebec;font-weight:800;border-bottom:0}
+.a3s .z-m{display:grid;grid-template-columns:11.5mm repeat(12,minmax(0,1fr));margin-top:2mm;flex:1;min-height:0}
+.z-m>div{border-right:.2mm solid #cfd9db;padding:.5mm 1.1mm;min-height:0;min-width:0}.z-m>div:nth-child(13n){border-right:0}
+.z-m>.z-mh{background:#0f3f47;color:#fff;font:800 12.5pt/1.35 "SUIT Variable","Pretendard Variable",sans-serif;text-align:center;padding:1.2mm}.z-m>.z-mh0{font-size:9pt;padding-top:2mm}
+.z-l,.z-v,.z-f{line-height:3.3mm;border-bottom:.2mm solid #d8e0e2}.z-l{font-weight:700;font-size:8pt;background:#f3f7f7}.z-f{text-align:right;font-size:9pt}
+.z-v{display:grid;grid-template-columns:1.35fr .9fr .75fr;text-align:right;font-size:8.3pt;white-space:nowrap;letter-spacing:-.02em}
+.z-m>.z-sh{font-size:7pt;color:#4f6067;background:#f3f7f7;font-weight:500;line-height:2.8mm}.z-m>.z-ms{background:#e1ebec;font-weight:750}.z-m>.z-last{border-bottom:.5mm solid #14252b}.z-m>.z-ap{border-bottom:0;padding-top:2mm}
+.z-m>.z-col{padding:.9mm .8mm;display:flex;flex-direction:column;gap:calc(.7mm*var(--u));overflow:hidden}.z-m>.z-em{align-items:center;color:#5f7077;padding-top:5mm;background:#fafcfc;font-size:8.5pt}
+.z-c{flex:none;border:.2mm solid #c3cfd2;border-top:1.1mm solid #b9c6ca;min-height:calc(27.6mm*var(--u));padding:calc(.8mm*var(--u)) 1.1mm calc(.7mm*var(--u));cursor:pointer}.z-c.done{border-top-color:#0f5a63}.z-c.conf{border-top-color:#f0a81c}.z-c:hover{outline:.5mm solid #0f5a63}
+.a3s .z-c h3{font-weight:800;font-size:calc(8.9pt*var(--u));line-height:1.17;letter-spacing:-.035em;overflow-wrap:anywhere;min-height:calc(6.8mm*var(--u));display:flex;align-items:center}
+.z-b{font-size:calc(7.6pt*var(--u));line-height:calc(3.04mm*var(--u));border-top:.2mm solid #14252b;margin-top:calc(.7mm*var(--u))!important;padding-top:calc(.5mm*var(--u))}
+.z-w{display:flex;justify-content:space-between;white-space:nowrap;letter-spacing:-.03em}.z-t{color:#4f6067;padding-right:.6mm}.z-w.z-s{border-top:.2mm solid #d8e0e2;margin-top:calc(.4mm*var(--u))!important;padding-top:calc(.4mm*var(--u))}.z-s b{letter-spacing:-.055em}
+#a3print{display:none}
+@media print{body.a3p>*:not(#a3print){display:none!important}body.a3p{background:#fff;margin:0;padding:0}body.a3p #a3print{display:block;width:420mm;height:296.5mm;overflow:hidden}}
+@media (max-width:1023px){nav.tabs button[data-t]{font-size:13px;letter-spacing:-.04em}.a3btn .btn{flex:1}}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--raise);color:var(--ink);font-weight:700;padding:12px 18px;border-radius:6px;font-size:14px;z-index:70;opacity:0;pointer-events:none;transition:.2s;box-shadow:var(--sh-pop);border:2px solid var(--navy)}
 #toast.on{opacity:1}
 @media (min-width:1024px){body.pc #toast{bottom:28px}}
@@ -829,7 +854,7 @@ const years = () => [...new Set(DB.events.map(e => e.y))].sort();
 const sidoS = (s) => ({'대전광역시': '대전', '충청북도': '충북', '충청남도': '충남', '세종특별자치시': '세종'})[s] || s;
 
 /* ---------- nav ---------- */
-const TABS = [['home', '현황'], ['apt', '입주단지'], ['plan', '일정'], ['list', '실적'], ['rep', '보고표']];
+const TABS = [['home', '현황'], ['apt', '입주단지'], ['plan', '일정'], ['list', '실적'], ['rep', '보고표'], ['a3', 'A3 보고표']];
 function renderTabs() {
   const pc = document.body.classList.contains('pc');
   $('#tabs').innerHTML = (pc ? '<div class="brand side-only">충청 입주박람회</div>' : '')
@@ -860,15 +885,16 @@ function render() {
   renderTabs();
   const pc = document.body.classList.contains('pc');
   const v = $('#view');
-  v.innerHTML = ({ home: vHome, list: pc ? vListPC : vList, plan: vPlan, apt: pc ? vAptPC : vApt, rep: vRep })[S.tab]();
+  v.innerHTML = ({ home: vHome, list: pc ? vListPC : vList, plan: vPlan, apt: pc ? vAptPC : vApt, rep: vRep, a3: vA3 })[S.tab]();
   bind(v);
   if (S.tab === 'rep') bindRep(v);
+  if (S.tab === 'a3') bindA3(v);
 }
 // 검색 입력 중: 입력칸은 그대로 두고 나머지만 다시 그림 (한글 조합 유지)
 function liveRender(input) {
   const v = $('#view'), pc = document.body.classList.contains('pc');
   const tmp = document.createElement('div');
-  tmp.innerHTML = ({ home: vHome, list: pc ? vListPC : vList, plan: vPlan, apt: pc ? vAptPC : vApt, rep: vRep })[S.tab]();
+  tmp.innerHTML = ({ home: vHome, list: pc ? vListPC : vList, plan: vPlan, apt: pc ? vAptPC : vApt, rep: vRep, a3: vA3 })[S.tab]();
   const patch = (live, fresh) => {
     const lk = [...live.children], fk = [...fresh.children];
     const i = lk.findIndex(c => c === input || c.contains(input));
@@ -1339,6 +1365,96 @@ async function repImage(btn) {
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       toast('이미지를 저장했어요');
     }, 'image/png');
+  } catch (e) { toast('이미지 저장 실패 · ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = old; }
+}
+/* ---------- A3 보고표: 가로 A3 한 장에 1년치 (월별 지역 집계 + 단지 카드) ---------- */
+function vA3() {
+  const ys = repYears();
+  if (!S.a3Year || !ys.includes(S.a3Year)) { const t = TODAY.getFullYear() + (TODAY.getMonth() >= 9 ? 1 : 0); S.a3Year = ys.includes(t) ? t : ys[ys.length - 1]; }
+  const Y = S.a3Year, yi = ys.indexOf(Y), A = DB.apts.filter(a => a.y === Y).sort(aptSortFn), FM = aggFair(repFairRows(Y)).M;
+  const R = new Map(A.map(a => [a, aptRounds(a)])), Z = '<i>–</i>';
+  const hh = (L) => L.reduce((t, a) => t + (a.hh || 0), 0), cp = (L) => L.reduce((t, a) => t + (capaOf({ hh: a.hh }) || 0), 0);
+  const sum = (L, f) => L.reduce((t, a) => t + R.get(a).reduce((u, r) => u + (f(r) || 0), 0), 0);
+  const cost = (L) => sum(L, r => evCost(r.c)), amt = (L) => sum(L, r => r.e?.amt);
+  const ok = (v) => v && v !== '미정' ? esc(v) : '';
+  const n0 = (v) => v ? fmt(v) : Z, n1 = (v) => v ? fmt(v, 1) : Z;
+  const K = (k) => `<u class="z-k ${k}"></u>`, kk = (a) => { const k = kindOf(a); return k === 'done' || k === 'conf' ? k : 'none'; };
+  const RG = ['대전', '충남', '충북', '기타'].filter(g => g !== '기타' || A.some(a => regionOf(a) === g));
+  // 분기계·연계
+  const qrow = (q) => { const L = q === 5 ? A : A.filter(a => a.m && Math.ceil(a.m / 3) === q), g = (r) => L.filter(a => regionOf(a) === r);
+    return `<tr class="${q === 5 ? 'z-sum' : ''}"><th>${q === 5 ? '연계' : q + '분기'}</th><td>${fmt(hh(L))} <s>(${L.length})</s></td>${RG.map(r => `<td class="z-g">${g(r).length ? `${fmt(hh(g(r)))} <s>(${g(r).length})</s>` : Z}</td>`).join('')}<td>${n0(cp(L))}</td><td>${n1(cost(L))}</td><td>${n0(amt(L))}</td>${['done', 'conf', 'none'].map(k => `<td>${L.filter(a => kk(a) === k).length || Z}</td>`).join('')}</tr>`; };
+  const qtab = `<table class="z-q"><thead><tr><th>구분</th><th>세대수 (단지)</th>${RG.map(r => `<th>${r}</th>`).join('')}<th>CAPA</th><th>비용</th><th>판매</th>${['done', 'conf', 'none'].map(k => `<th>${K(k)}${kindLabel(k)}</th>`).join('')}</tr></thead><tbody>${[1, 2, 3, 4, 5].map(qrow).join('')}</tbody></table>`;
+  // 월별 지역
+  const MM = Array.from({ length: 12 }, (_, i) => i + 1), of = (m) => A.filter(a => a.m === m);
+  const mrow = (l, cls, f) => `<div class="z-l ${cls}">${l}</div>` + MM.map(m => { const L = of(m).filter(f); return `<div class="z-v ${cls}">${L.length ? `<span><b>${fmt(hh(L))}</b> <s>(${L.length})</s></span><span>${n0(cp(L))}</span><span>${n1(cost(L))}</span>` : ''}</div>`; }).join('');
+  // 단지 카드
+  const row = (l, v, c = '') => `<div class="z-w ${c}"><span class="z-t">${l}</span><span class="z-d">${v || Z}</span></div>`;
+  const two = (a, b, c, d) => `<div class="z-w"><span><em>${a}</em> ${b}</span><span><em>${c}</em> ${d}</span></div>`;
+  const b = (v) => v === Z ? v : `<b>${v}</b>`;
+  const card = (a) => { const F = R.get(a).length ? R.get(a) : [{ cha: 1, c: {} }], many = F.length > 1;
+    const sd = sidoS(a.sido), pl = [a.sigungu, a.dong].filter(Boolean).join(' ').replace(/([면읍]) \S+리$/, '$1').replace(/^(\S+?)시 (?=\S+구)/, '$1 ');
+    const ad = /충/.test(sd) || pl.startsWith(sd) ? pl || sd : `${sd} ${pl}`;
+    return `<div class="z-c ${kk(a)}" data-apt="${a.id}"><h3>${esc(a.name)}</h3><div class="z-b">${row('지역', esc(ad))}${two('세대', b(n0(a.hh)), 'CAPA', b(n0(capaOf({ hh: a.hh }))))}${F.map(r => { const e = r.e, k = r.done ? 'done' : e ? 'conf' : 'none', c = n1(evCost(r.c));
+      return row(many ? r.cha + '차' : '박람회', `${K(k)}<b>${e ? `${String(e.y).slice(2)}.${esc(e.date)}` : k === 'none' && kindOf(a) === 'hold' ? '보류' : '미정'}</b>`, 'z-s') + row('주관사', ok((e || r.fr)?.host)) + row('장소', ok((e || r.fr)?.venue))
+        + (r.done ? two('비용', b(c), '판매', b(n0(e.amt))) : row('비용', c === Z ? '' : `<em>예상</em> <b>${c}</b>`)); }).join('')}</div></div>`; };
+  const unk = A.filter(a => !a.m).length, d = TODAY;
+  const sheet = `<div class="a3s" id="a3s"><div class="z-h"><div><h1>${Y}년 입주 단지와 박람회</h1><p>금액 단위 백만원, 괄호는 단지 수. CAPA = 세대수 × 5% × 1천만원<br>월별 표의 박람회 줄만 박람회를 여는 달 기준, 나머지는 입주월 기준<br>비용은 예상 포함. 세종은 대전에 포함.${unk ? ` 입주월 미상 ${unk}곳은 연계에만 포함.` : ''} ${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} 충청영업팀</p></div>${qtab}</div>
+    <div class="z-m" style="grid-template-rows:repeat(${RG.length + 4},auto) minmax(0,1fr)"><div class="z-mh z-mh0">구분</div>${MM.map(m => `<div class="z-mh">${m}월</div>`).join('')}
+    <div class="z-l z-sh">지역</div>${'<div class="z-v z-sh"><span>세대수(단지)</span><span>CAPA</span><span>비용</span></div>'.repeat(12)}
+    ${RG.map(r => mrow(r, '', a => regionOf(a) === r)).join('')}${mrow('월계', 'z-ms', () => true)}
+    <div class="z-l z-last">박람회</div>${MM.map(m => `<div class="z-f z-last">${FM[m].n ? `<b>${FM[m].hh ? fmt(FM[m].hh) : '–'}</b> <s>(${FM[m].n})</s>` : ''}</div>`).join('')}
+    <div class="z-l z-ap">입주<br>아파트</div>${MM.map(m => of(m).length ? `<div class="z-col">${of(m).map(card).join('')}</div>` : '<div class="z-col z-em">입주 없음</div>').join('')}</div></div>`;
+  return `<div class="pagehead a3head"><div class="skh"><button class="ynav" data-a3="${ys[yi - 1] || ''}" ${yi > 0 ? '' : 'disabled'} aria-label="이전 연도">◀</button><h2>${Y}년</h2><button class="ynav" data-a3="${ys[yi + 1] || ''}" ${yi < ys.length - 1 ? '' : 'disabled'} aria-label="다음 연도">▶</button><span class="fact">가로 A3 한 장</span></div>
+    <div class="a3btn"><button class="btn" id="a3Print">A3 인쇄</button><button class="btn pri" id="a3Img">A3 이미지 저장</button></div></div>
+    <div class="a3view" id="a3view"><div class="a3box">${sheet}</div></div>`;
+}
+// 한 장에 들어갈 때까지 카드 글자와 간격을 조금씩 줄이고, 긴 글자는 칸에 맞춘다
+function fitA3(el) {
+  const cols = $$('.z-col', el); let u = 1;
+  for (; u >= .6; u -= .03) { el.style.setProperty('--u', u.toFixed(2)); if (cols.every(c => c.scrollHeight <= c.clientHeight + 1)) break; }
+  $$('.z-w,.z-v', el).forEach(w => { w.style.fontSize = ''; const r = w.clientWidth / w.scrollWidth; if (r < .995) w.style.fontSize = `${Math.max(.62, r * .97)}em`; });
+  return u;
+}
+function scaleA3() {
+  const v = $('#a3view'), s0 = $('#a3s'); if (!v || !s0) return;
+  const k = Math.min(1.25, Math.max(isPC() ? .3 : .5, v.clientWidth / s0.offsetWidth)), box = $('.a3box', v);
+  s0.style.transform = `scale(${k})`; box.style.width = s0.offsetWidth * k + 'px'; box.style.height = s0.offsetHeight * k + 'px';
+}
+window.addEventListener('resize', scaleA3);
+function bindA3(v) {
+  const el = $('#a3s', v); fitA3(el); scaleA3();
+  document.fonts?.ready.then(() => { if (el.isConnected) { fitA3(el); scaleA3(); } });
+  $$('[data-a3]', v).forEach(b => b.onclick = () => { if (b.dataset.a3) { S.a3Year = +b.dataset.a3; render(); } });
+  $('#a3Img', v).onclick = (e) => a3Image(e.currentTarget);
+  $('#a3Print', v).onclick = () => {
+    const c = el.cloneNode(true); c.removeAttribute('id'); c.style.transform = 'none'; const w = document.createElement('div'); w.id = 'a3print'; w.append(c); document.body.append(w);
+    const st = document.createElement('style'); st.textContent = '@page{size:A3 landscape;margin:0}'; document.head.append(st); document.body.classList.add('a3p');
+    const done = () => { w.remove(); st.remove(); document.body.classList.remove('a3p'); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done); window.print();
+  };
+}
+// PNG에 해상도(dpi)를 적어, 원래 크기로 인쇄하면 정확히 A3(420×297mm)가 되게 한다
+async function pngDpi(blob, dpi) {
+  const u = new Uint8Array(await blob.arrayBuffer()), ppm = Math.round(dpi / .0254), c = new Uint8Array(21), dv = new DataView(c.buffer);
+  dv.setUint32(0, 9); c.set([112, 72, 89, 115], 4); dv.setUint32(8, ppm); dv.setUint32(12, ppm); c[16] = 1;
+  let r = -1; for (let i = 4; i < 17; i++) { r ^= c[i]; for (let k = 0; k < 8; k++) r = r & 1 ? (r >>> 1) ^ 0xEDB88320 : r >>> 1; } dv.setUint32(17, (r ^ -1) >>> 0);
+  return new Blob([u.subarray(0, 33), c, u.subarray(33)], { type: 'image/png' });   // 33 = 서명 8 + IHDR 25
+}
+async function a3Image(btn) {
+  const old = btn.textContent; btn.disabled = true; btn.textContent = '만드는 중…';
+  try {
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    if (document.fonts?.ready) await document.fonts.ready;
+    const pc = isPC(), W = pc ? 4961 : 3969, H = pc ? 3508 : 2806, dpi = pc ? 300 : 240, el = $('#a3s');   // 휴대폰은 캔버스 크기 한도 때문에 240dpi
+    const shot = await html2canvas(el, { scale: W / el.offsetWidth, backgroundColor: '#ffffff', windowWidth: 1800, windowHeight: 1300, useCORS: true, logging: false,
+      onclone: (doc) => { const c = doc.getElementById('a3s'); c.style.transform = 'none'; const v = doc.getElementById('a3view'); v.style.overflow = 'visible'; v.firstElementChild.style.width = v.firstElementChild.style.height = 'auto'; } });
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.drawImage(shot, 0, 0);
+    const raw = await new Promise(ok => cv.toBlob(ok, 'image/png')); if (!raw) throw new Error('이미지가 너무 커요');
+    const blob = await pngDpi(raw, dpi), name = `입주박람회_A3보고표_${S.a3Year}.png`, file = new File([blob], name, { type: 'image/png' });
+    if (!pc && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+    toast('A3 이미지를 저장했어요');
   } catch (e) { toast('이미지 저장 실패 · ' + e.message); }
   finally { btn.disabled = false; btn.textContent = old; }
 }
